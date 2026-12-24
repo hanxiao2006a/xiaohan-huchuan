@@ -1,0 +1,112 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>晓寒文件互传 v1.0.0</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<style>
+:root{--c0:#FFE9B8;--c1:#FFB84D;--c2:#FF7A59}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Microsoft YaHei",sans-serif;background:linear-gradient(160deg,#14100B,#2a1a08);color:#fff;min-height:100vh;padding:20px 16px 90px}
+.wrap{max-width:760px;margin:auto}h1{font-size:clamp(26px,6vw,38px);margin:8px 0}
+.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:18px;margin:14px 0}
+.btn{min-height:52px;padding:12px 24px;border-radius:999px;border:0;font:inherit;font-weight:700;cursor:pointer;color:#14100B;background:linear-gradient(100deg,var(--c1),var(--c0),var(--c2),var(--c1));background-size:280% 100%;animation:flowmove 5s ease-in-out infinite alternate}
+@keyframes flowmove{from{background-position:0% 50%}to{background-position:100% 50%}}
+.btn:active{transform:scale(.97)}input{font:inherit;padding:14px;border-radius:12px;border:1px solid #ffffff44;background:#0008;color:#fff;width:100%}
+#code{font-size:44px;letter-spacing:8px;font-weight:800;color:var(--c0)}#qr{background:#fff;padding:10px;display:inline-block;border-radius:12px}
+progress{width:100%;height:22px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+#drop{border:2px dashed #ffb84d88;border-radius:16px;padding:28px;text-align:center;cursor:pointer}
+#scrollbar{position:fixed;right:12px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:9}
+small{opacity:.85;line-height:1.6;display:block}dialog{border-radius:16px;max-width:92vw}
+
+@media(max-width:600px){body{padding:12px 10px 90px}.wrap{max-width:100%}#code{font-size:36px}.btn{width:100%;min-height:54px}.row{flex-direction:column}}
+@media(min-width:601px) and (max-width:1024px){.wrap{max-width:680px}}
+@media(min-width:1025px){.wrap{max-width:820px}}
+</style></head><body><div class="wrap">
+<h1>晓寒文件互传 v1.0.0</h1>
+<small>10GB 以下文件点对点直传：同一局域网 WiFi 自动直连优先；不同网络打开同一网址，输配对码对接。文件不经过服务器存储。</small>
+<div class="card"><h2>① 我的配对码</h2><div id="code">生成中…</div><div id="qr"></div>
+<div class="row"><button class="btn" id="copyCode">复制配对码</button><button class="btn" id="shareBtn">一键分享</button></div>
+<small id="status">正在连接信令…</small></div>
+<div class="card"><h2>② 连接对方</h2><input id="peerCode" inputmode="numeric" placeholder="输入对方 6 位配对码">
+<div class="row"><button class="btn" id="connectBtn">连接对方</button><button class="btn" id="scanBtn">扫码连接</button></div>
+<video id="cam" style="width:100%;display:none;border-radius:12px" playsinline></video></div>
+<div class="card"><h2>③ 发送文件（≤10GB）</h2><div id="drop">拖文件到这里，或点击选择<input type="file" id="file" multiple hidden></div>
+<div id="list"></div></div>
+<div class="card"><h2>接收</h2><div id="recv">等待对方发送…</div></div>
+<div class="card"><h2>帮助 / 快捷键</h2><small>
+用法：两台设备打开本页 → 一方把 6 位码告诉另一方 → 输入连接 → 选文件发送。同一 WiFi 自动走局域网直连速度最快；跨网走 NAT 穿透，少数严格网络需 TURN 中继（免费公共信令不含大流量中继，可能连不上，换网络或同 WiFi 再试）。<br>
+快捷键：Ctrl+O 选文件 / Ctrl+Enter 连接 / F1 帮助。大文件请保持页面前台、勿锁屏；接收完成点下载保存，浏览器内存限制下超大文件建议分卷或用 PC 版。<br>
+信令说明：配对走 PeerJS 免费公共云信令，只交换连接信息不传文件；文件 WebRTC 加密点对点传输。</small>
+<div class="row"><button class="btn" id="contact">联系作者 QQ 710013903</button></div></div>
+</div>
+<div id="scrollbar"><button class="btn" onclick="scrollBy(0,-innerHeight*.8)">↑上滑</button><button class="btn" onclick="scrollBy(0,innerHeight*.8)">↓下滑</button></div>
+<dialog id="dev"><h3>开发者文档</h3><pre>晓寒文件互传 开发进度
+v1.0.0 首版：WebRTC DataChannel 分片传输、6位配对码+二维码、进度/速度、四端壳。</pre>
+<button class="btn" onclick="dev.close()">关闭</button></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const myCode=String(Math.floor(100000+Math.random()*900000));
+const peer=new Peer('xiaohan-huchuan-'+myCode);
+let conn=null;
+peer.on('open',()=>{$('code').textContent=myCode;$('status').textContent='就绪：把配对码给对方，或输入对方码连接';
+ new QRCode($('qr'),{text:location.href.split('#')[0]+'#'+myCode,width:160,height:160});});
+peer.on('error',e=>$('status').textContent='信令错误：'+e.type+'（刷新重试）');
+if(location.hash.length===7)$('peerCode').value=location.hash.slice(1);
+function bind(c){conn=c;c.on('open',()=>$('status').textContent='已连接对方，可以发送文件');
+ c.on('close',()=>$('status').textContent='连接已断开，可重新连接');
+ c.on('data',onData);}
+peer.on('connection',bind);
+$('connectBtn').onclick=()=>{const v=$('peerCode').value.trim();if(v.length!==6)return alert('请输入6位配对码');
+ bind(peer.connect('xiaohan-huchuan-'+v,{reliable:true}));};
+$('copyCode').onclick=()=>navigator.clipboard.writeText(myCode).then(()=>alert('配对码已复制'));
+$('shareBtn').onclick=async()=>{const t='晓寒文件互传 配对码 '+myCode+' '+location.href;
+ if(navigator.share)await navigator.share({text:t});else{navigator.clipboard.writeText(t);alert('分享文本已复制，可粘贴到微信/QQ等');}};
+let rcv=null;
+const fmt=n=>n>1e9?(n/1e9).toFixed(2)+'GB':n>1e6?(n/1e6).toFixed(1)+'MB':n>1e3?(n/1e3).toFixed(1)+'KB':Math.round(n)+'B';
+function onData(d){
+ if(d.t==='meta'){rcv={...d,parts:[],got:0,t0:Date.now()};
+  $('recv').innerHTML=d.name+'（'+fmt(d.size)+'）<progress id="rp" max="100" value="0"></progress><small id="rs"></small>';}
+ else if(d.t==='chunk'&&rcv){rcv.parts.push(d.data);rcv.got+=d.data.byteLength;
+  const p=rcv.got/rcv.size*100;$('rp').value=p;
+  $('rs').textContent=p.toFixed(1)+'% · '+fmt(rcv.got/(Date.now()-rcv.t0)*1000)+'/s';}
+ else if(d.t==='done'&&rcv){const blob=new Blob(rcv.parts);
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=rcv.name;a.textContent='下载 '+rcv.name;
+  a.className='btn';$('recv').append(document.createElement('br'),a);rcv=null;}
+}
+async function sendFile(f){
+ if(f.size>10*1024**3)return alert(f.name+' 超过10GB');
+ if(!conn||!conn.open)return alert('先连接对方');
+ const div=document.createElement('div');
+ div.innerHTML=f.name+'（'+fmt(f.size)+'）<progress max="100" value="0"></progress><small></small>';
+ $('list').append(div);const bar=div.querySelector('progress'),st=div.querySelector('small');
+ conn.send({t:'meta',name:f.name,size:f.size});const t0=Date.now();let off=0;const CH=256*1024;
+ while(off<f.size){
+   while(conn.dataChannel&&conn.dataChannel.bufferedAmount>8*1024*1024)
+     await new Promise(r=>setTimeout(r,50));
+   const buf=await f.slice(off,off+CH).arrayBuffer();
+   conn.send({t:'chunk',data:buf});off+=buf.byteLength;
+   bar.value=off/f.size*100;
+   st.textContent=(off/f.size*100).toFixed(1)+'% · '+fmt(off/(Date.now()-t0)*1000)+'/s';
+ }
+ conn.send({t:'done'});st.textContent='发送完成 ✓';
+}
+$('drop').onclick=()=>$('file').click();
+$('file').onchange=e=>[...e.target.files].forEach(sendFile);
+$('drop').ondragover=e=>e.preventDefault();
+$('drop').ondrop=e=>{e.preventDefault();[...e.dataTransfer.files].forEach(sendFile)};
+$('scanBtn').onclick=async()=>{
+ if(!('BarcodeDetector' in window))return alert('此浏览器不支持扫码，请手动输入配对码');
+ const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+ const v=$('cam');v.style.display='block';v.srcObject=s;await v.play();
+ const det=new BarcodeDetector({formats:['qr_code']});
+ const tick=async()=>{const codes=await det.detect(v).catch(()=>[]);
+  if(codes.length){const m=codes[0].rawValue.match(/(\d{6})/);
+   if(m){$('peerCode').value=m[1];s.getTracks().forEach(t=>t.stop());v.style.display='none';$('connectBtn').click();return;}}
+  requestAnimationFrame(tick);};tick();};
+let clicks=0,ct;
+$('contact').addEventListener('contextmenu',e=>{e.preventDefault();
+ if(++clicks>=3){dev.showModal();clicks=0}clearTimeout(ct);ct=setTimeout(()=>clicks=0,800);});
+$('contact').onclick=()=>navigator.clipboard.writeText('710013903').then(()=>alert('QQ已复制'));
+addEventListener('keydown',e=>{
+ if(e.ctrlKey&&e.key==='o'){e.preventDefault();$('file').click()}
+ if(e.ctrlKey&&e.key==='Enter')$('connectBtn').click();
+ if(e.key==='F1'){e.preventDefault();alert('两台设备打开本页，输配对码连接后选文件发送。')}});
+</script></body></html>
