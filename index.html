@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>晓寒文件互传 v1.1.0</title>
+<title>晓寒文件互传 v1.2.0</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <style>
@@ -9,7 +9,7 @@
 .card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:18px;margin:14px 0}
 .btn{min-height:52px;padding:12px 24px;border-radius:999px;border:0;font:inherit;font-weight:700;cursor:pointer;color:#14100B;background:linear-gradient(100deg,var(--c1),var(--c0),var(--c2),var(--c1));background-size:280% 100%;animation:flowmove 5s ease-in-out infinite alternate}
 @keyframes flowmove{from{background-position:0% 50%}to{background-position:100% 50%}}
-.btn:active{transform:scale(.97)}input{font:inherit;padding:14px;border-radius:12px;border:1px solid #ffffff44;background:#0008;color:#fff;width:100%}
+.btn:active{transform:scale(.97)}input,select{font:inherit;padding:14px;border-radius:12px;border:1px solid #ffffff44;background:#0008;color:#fff;width:100%}
 #code{font-size:44px;letter-spacing:8px;font-weight:800;color:var(--c0)}#qr{background:#fff;padding:10px;display:inline-block;border-radius:12px}
 progress{width:100%;height:22px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
 #drop{border:2px dashed #ffb84d88;border-radius:16px;padding:28px;text-align:center;cursor:pointer}
@@ -20,15 +20,29 @@ small{opacity:.85;line-height:1.6;display:block}dialog{border-radius:16px;max-wi
 @media(min-width:601px) and (max-width:1024px){.wrap{max-width:680px}}
 @media(min-width:1025px){.wrap{max-width:820px}}
 </style></head><body><div class="wrap">
-<h1>晓寒文件互传 v1.1.0</h1>
-<small>10GB 以下文件点对点直传：同一局域网 WiFi 自动直连优先；不同网络打开同一网址，输配对码对接。文件不经过服务器存储。</small>
-<div class="card"><h2>① 我的配对码</h2><div id="code">生成中…</div><div id="qr"></div>
-<div class="row"><button class="btn" id="copyCode">复制配对码</button><button class="btn" id="shareBtn">一键分享</button></div>
+<h1>晓寒文件互传 v1.2.0</h1>
+<small>10GB 以下文件点对点直传，同时最多传 10 个文件，支持多人房间（最多 10 人）。配对码分临时码（每次打开变）和永久码（本机固定，连接一次记住设备，下次自动连）。文件不经过服务器存储。</small>
+<div class="card"><h2>① 我的配对码</h2>
+<small>永久码（本机固定，连接一次后对方记住本机，下次自动连接，不用每次输码）</small>
+<div id="permCode" style="font-size:40px;letter-spacing:4px;font-weight:800;color:var(--c0)">生成中…</div>
+<small>临时码（每次打开页面随机变，适合一次性传文件）：<b id="code">生成中…</b></small>
+<div id="qr"></div>
+<div class="row"><button class="btn" id="qrPerm">永久码二维码</button><button class="btn" id="qrTemp">临时码二维码</button></div>
+<div class="row"><button class="btn" id="copyPerm">复制永久码</button><button class="btn" id="copyCode">复制临时码</button><button class="btn" id="shareBtn">一键分享</button></div>
+<div class="row"><input id="devName" placeholder="本机名称（如：办公室电脑）" style="flex:1"><button class="btn" id="resetPerm">重置永久码</button></div>
+<small>永久码相当于本机门牌号，只给信任的人；重置后旧码立即失效，已记住的设备需重新配对。同一永久码不要在两个窗口同时打开。</small>
 <small id="status">正在连接信令…</small></div>
-<div class="card"><h2>② 连接对方</h2><input id="peerCode" inputmode="numeric" placeholder="输入对方 6 位配对码">
-<div class="row"><button class="btn" id="connectBtn">连接对方</button><button class="btn" id="scanBtn">扫码连接</button></div>
+<div class="card"><h2>② 连接对方</h2><input id="peerCode" placeholder="输入对方 6 位临时码，或 8 位永久码">
+<div class="row"><button class="btn" id="connectBtn">连接对方</button><button class="btn" id="scanBtn">扫码连接</button><button class="btn" id="disconnectBtn">断开连接</button></div>
+<h3>已记住的设备（永久连接）</h3><div id="savedList"><small>暂无。连接成功一次后会自动记住对方，下次打开自动连接。</small></div>
+<h3>多人房间（最多 10 人）</h3>
+<div class="row"><button class="btn" id="createRoom">创建房间（用我的永久码）</button><button class="btn" id="joinRoom">加入房间（用上方输入的码）</button><button class="btn" id="leaveRoom">离开房间</button></div>
+<small id="roomStatus">未在房间。房主点创建房间，把永久码发给成员；成员在上方输入房间码点加入房间。成员间自动直连，文件可指定人发送或全员广播。</small>
+<div id="memberList"></div>
+<small>诚实说明：永久连接是记住对方永久码并自动重连，两边都要打开本页/PC 版才能连通；关掉页面就断开，下次打开自动连回，不用再输码。</small>
 <video id="cam" style="width:100%;display:none;border-radius:12px" playsinline></video></div>
-<div class="card"><h2>③ 发送文件（≤10GB）</h2><div id="drop">拖文件到这里，或点击选择<input type="file" id="file" multiple hidden></div>
+<div class="card"><h2>③ 发送文件（≤10GB，同时最多 10 个）</h2><small id="sendSummary">可一次选多个文件：同时传输 10 个，超出的自动排队；每个文件有独立进度，可取消、失败可重试。</small><div class="row"><label>发送给：</label><select id="recipient" style="flex:1"><option value="all">全员广播</option></select></div>
+<div id="drop">拖文件到这里，或点击选择<input type="file" id="file" multiple hidden></div>
 <div id="list"></div></div>
 <div class="card"><h2>接收</h2><div id="recv">等待对方发送…</div></div>
 <div class="card"><h2>④ 远程控制（双向）</h2>
@@ -38,7 +52,7 @@ small{opacity:.85;line-height:1.6;display:block}dialog{border-radius:16px;max-wi
 <small id="ctlStatus">未进入远程控制。诚实说明：网页端可共享屏幕+发送指令；真正让鼠标键盘动起来需对方用 PC 版（SendInput）或安卓版（无障碍服务），纯网页受浏览器安全限制只能观看+发指令。</small>
 <div id="ctlLog" style="max-height:120px;overflow:auto;font-size:13px;opacity:.9"></div></div>
 <div class="card"><h2>帮助 / 快捷键</h2><small>
-用法：两台设备打开本页 → 一方把 6 位码告诉另一方 → 输入连接 → 选文件发送。同一 WiFi 自动走局域网直连速度最快；跨网走 NAT 穿透，少数严格网络需 TURN 中继（免费公共信令不含大流量中继，可能连不上，换网络或同 WiFi 再试）。<br>
+用法：两台设备打开本页 → 一方把配对码告诉另一方 → 输入连接 → 选文件发送。临时码 6 位、每次打开随机变，一次性用；永久码 8 位、本机固定，连接成功一次后两边自动记住对方，下次打开自动连接不用再输码（两边都要打开页面，关页面即断开、打开自动连回）。已记住设备可在②区一键连接、关自动连接或删除。发送可一次选多个，同时最多传 10 个，超出排队，每文件独立进度/取消/失败重试。多人房间：房主创建房间（房间码=房主永久码），成员输入房间码加入，最多 10 人含房主，满员会提示；成员间自动直连，发送前在③区选择指定成员或全员广播（广播每位成员一份，仍受同时 10 个传输上限约束）。同一 WiFi 自动走局域网直连速度最快；跨网走 NAT 穿透，少数严格网络需 TURN 中继（免费公共信令不含大流量中继，可能连不上，换网络或同 WiFi 再试）。<br>
 快捷键：Ctrl+O 选文件 / Ctrl+Enter 连接 / F1 帮助。大文件请保持页面前台、勿锁屏；接收完成点下载保存，浏览器内存限制下超大文件建议分卷或用 PC 版。<br>
 信令说明：配对走 PeerJS 免费公共云信令，只交换连接信息不传文件；文件 WebRTC 加密点对点传输。</small>
 <div class="row"><button class="btn" id="contact">联系作者 QQ 710013903</button></div></div>
@@ -46,68 +60,391 @@ small{opacity:.85;line-height:1.6;display:block}dialog{border-radius:16px;max-wi
 <div id="scrollbar"><button class="btn" onclick="scrollBy(0,-innerHeight*.8)">↑上滑</button><button class="btn" onclick="scrollBy(0,innerHeight*.8)">↓下滑</button></div>
 <dialog id="dev"><h3>开发者文档</h3><pre>晓寒文件互传 开发进度
 v1.0.0 首版：WebRTC DataChannel 分片传输、6位配对码+二维码、进度/速度、四端壳。
-v1.1.0 远程控制：双向控制端/受控端、屏幕共享、鼠标键盘指令、受控授权与随时断开；PC版SendInput注入，安卓无障碍注入，网页观看+发指令。</pre>
+v1.1.0 远程控制：双向控制端/受控端、屏幕共享、鼠标键盘指令、受控授权与随时断开；PC版SendInput注入，安卓无障碍注入，网页观看+发指令。
+v1.2.0 配对码分临时码（6位随机）/永久码（8位本机固定，localStorage保存，双Peer监听）；连接握手互换永久码自动记住设备，下次打开自动连接、断线自动重连，陌生设备用永久码连接需本机确认信任；同时最多传输10个文件（队列/独立进度/取消/失败重试，协议带文件ID兼容旧版单文件）；多人房间最多10人含房主、满员提示，成员列表、成员间网状直连、指定人发送/全员广播，房间状态持久化下次自动回房；PC版同步。</pre>
 <button class="btn" onclick="dev.close()">关闭</button></dialog>
 <script>
 const $=id=>document.getElementById(id);
-const myCode=String(Math.floor(100000+Math.random()*900000));
-const peer=new Peer('xiaohan-huchuan-'+myCode);
-let conn=null;
-peer.on('open',()=>{$('code').textContent=myCode;$('status').textContent='就绪：把配对码给对方，或输入对方码连接';
- new QRCode($('qr'),{text:location.href.split('#')[0]+'#'+myCode,width:160,height:160});});
-peer.on('error',e=>$('status').textContent='信令错误：'+e.type+'（刷新重试）');
-if(location.hash.length===7)$('peerCode').value=location.hash.slice(1);
-function bind(c){conn=c;c.on('open',()=>$('status').textContent='已连接对方，可以发送文件');
- c.on('close',()=>$('status').textContent='连接已断开，可重新连接');
- c.on('data',onData);}
-peer.on('connection',bind);
-$('connectBtn').onclick=()=>{const v=$('peerCode').value.trim();if(v.length!==6)return alert('请输入6位配对码');
- bind(peer.connect('xiaohan-huchuan-'+v,{reliable:true}));};
-$('copyCode').onclick=()=>navigator.clipboard.writeText(myCode).then(()=>alert('配对码已复制'));
-$('shareBtn').onclick=async()=>{const t='晓寒文件互传 配对码 '+myCode+' '+location.href;
- if(navigator.share)await navigator.share({text:t});else{navigator.clipboard.writeText(t);alert('分享文本已复制，可粘贴到微信/QQ等');}};
-let rcv=null;
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem('huchuan-'+k));return v===null||v===undefined?d:v}catch(e){return d}},
+ set(k,v){try{localStorage.setItem('huchuan-'+k,JSON.stringify(v))}catch(e){}}};
 const fmt=n=>n>1e9?(n/1e9).toFixed(2)+'GB':n>1e6?(n/1e6).toFixed(1)+'MB':n>1e3?(n/1e3).toFixed(1)+'KB':Math.round(n)+'B';
-function onData(d){
- if(d.t==='ctl'){onCtl(d);return;}
- if(d.t==='meta'){rcv={...d,parts:[],got:0,t0:Date.now()};
-  $('recv').innerHTML=d.name+'（'+fmt(d.size)+'）<progress id="rp" max="100" value="0"></progress><small id="rs"></small>';}
- else if(d.t==='chunk'&&rcv){rcv.parts.push(d.data);rcv.got+=d.data.byteLength;
-  const p=rcv.got/rcv.size*100;$('rp').value=p;
-  $('rs').textContent=p.toFixed(1)+'% · '+fmt(rcv.got/(Date.now()-rcv.t0)*1000)+'/s';}
- else if(d.t==='done'&&rcv){const blob=new Blob(rcv.parts);
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=rcv.name;a.textContent='下载 '+rcv.name;
-  a.className='btn';$('recv').append(document.createElement('br'),a);rcv=null;}
+// ===== 配对码：临时码 + 永久码 v1.2.0 =====
+const PERM_CHARS='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const genPerm=()=>Array.from({length:8},()=>PERM_CHARS[Math.floor(Math.random()*PERM_CHARS.length)]).join('');
+let permCode=LS.get('permCode','');
+if(!/^[A-Z0-9]{8}$/.test(permCode)){permCode=genPerm();LS.set('permCode',permCode);}
+const tempCode=String(Math.floor(100000+Math.random()*900000));
+const fmtPerm=c=>c.slice(0,4)+'-'+c.slice(4);
+const normCode=v=>String(v||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+const isTemp=c=>/^\d{6}$/.test(c), isPerm=c=>/^[A-Z0-9]{8}$/.test(c);
+const peerIdFor=c=>isTemp(c)?'xiaohan-huchuan-'+c:'xiaohan-huchuan-P-'+c;
+let devName=LS.get('devName','')||(/Android|iPhone|iPad/i.test(navigator.userAgent)?'我的手机':'我的电脑');
+$('devName').value=devName;
+$('devName').onchange=()=>{devName=$('devName').value.trim()||devName;LS.set('devName',devName);};
+let saved=LS.get('devices',[]); // [{code,name,auto,last}]
+const saveDevices=()=>LS.set('devices',saved);
+function rememberDevice(code,name){
+ if(!isPerm(code)||code===permCode)return;
+ const ex=saved.find(d=>d.code===code);
+ if(ex){ex.name=name||ex.name;ex.last=Date.now();}
+ else saved.unshift({code,name:name||'对方设备',auto:true,last:Date.now()});
+ saved.sort((a,b)=>b.last-a.last);saveDevices();renderSaved();
 }
-async function sendFile(f){
- if(f.size>10*1024**3)return alert(f.name+' 超过10GB');
- if(!conn||!conn.open)return alert('先连接对方');
+function renderSaved(){
+ const box=$('savedList');
+ if(!saved.length){box.innerHTML='<small>暂无。连接成功一次后会自动记住对方，下次打开自动连接。</small>';return;}
+ box.innerHTML='';
+ saved.forEach(d=>{
+  const row=document.createElement('div');row.className='row';
+  row.innerHTML='<span style="flex:1"><b></b> <small></small></span>';
+  row.querySelector('b').textContent=d.name;
+  row.querySelector('small').textContent=fmtPerm(d.code)+(d.last?' · 上次 '+new Date(d.last).toLocaleString():'');
+  const b1=document.createElement('button');b1.className='btn';b1.textContent='一键连接';
+  b1.onclick=()=>connectTo(d.code);
+  const b2=document.createElement('button');b2.className='btn';b2.textContent=d.auto?'自动连接：开':'自动连接：关';
+  b2.onclick=()=>{d.auto=!d.auto;saveDevices();renderSaved();};
+  const b3=document.createElement('button');b3.className='btn';b3.textContent='删除';
+  b3.onclick=()=>{saved=saved.filter(x=>x!==d);saveDevices();renderSaved();};
+  row.append(b1,b2,b3);box.append(row);
+ });
+}
+let conn=null,connectingTo='',manualClose=false,reconnectTimer=null,permPeer=null,tempPeer=null,permReady=false;
+const conns=new Map(); // 对方永久码 -> 连接（多人房间网状直连）
+const MAX_MEMBERS=10;
+let room=null; // {code,host}
+let members=new Map(); // code->{code,name,host}
+function renderMembers(){
+ const box=$('memberList');
+ if(!room){box.innerHTML='';updateRecipient();return;}
+ box.innerHTML='<small>房间码 '+fmtPerm(room.code)+' · 成员 '+members.size+'/'+MAX_MEMBERS+' 人</small>';
+ [...members.values()].forEach(m=>{
+  const d=document.createElement('div');
+  d.textContent=(m.code===permCode?'● ':'○ ')+m.name+(m.host?'（房主）':'')+(m.code===permCode?'（我）':'')+
+   (m.code!==permCode?(conns.has(m.code)&&conns.get(m.code).open?' · 已直连':' · 连接中/离线'):'');
+  box.append(d);});
+ updateRecipient();
+}
+function updateRecipient(){
+ const sel=$('recipient');if(!sel)return;const cur=sel.value;
+ sel.innerHTML='<option value="all">全员广播</option>';
+ conns.forEach((c,code)=>{if(c.open){const o=document.createElement('option');
+  o.value=code;o.textContent='只发给 '+(c._name||fmtPerm(code));sel.append(o);}});
+ sel.value=Array.from(sel.options||[]).some(o=>o.value===cur)?cur:'all';
+}
+function broadcastMembers(){
+ if(!room||!room.host)return;
+ const msg={t:'members',room:room.code,list:[...members.values()]};
+ conns.forEach(c=>{if(c.open)c.send(msg);});
+}
+function createRoom(silent){
+ room={code:permCode,host:true};
+ members=new Map([[permCode,{code:permCode,name:devName,host:true}]]);
+ conns.forEach(c=>{if(c.open&&c._code)members.set(c._code,{code:c._code,name:c._name||'成员'});});
+ LS.set('room',room);renderMembers();broadcastMembers();
+ $('roomStatus').textContent='房间已创建（最多 '+MAX_MEMBERS+' 人），房间码就是你的永久码 '+fmtPerm(permCode)+'，发给成员加入。';
+ if(!silent)setStatus('房间已创建，等待成员加入…');
+}
+function joinRoomByCode(code){
+ room={code,host:false};
+ members=new Map([[permCode,{code:permCode,name:devName}],[code,{code,name:'房主',host:true}]]);
+ LS.set('room',room);renderMembers();
+ $('roomStatus').textContent='正在加入房间 '+fmtPerm(code)+'…';
+ connectTo(code,false,code);
+}
+function leaveRoom(){
+ conns.forEach(c=>{try{if(c.open)c.send({t:'leave',perm:permCode});c.close();}catch(e){}});
+ conns.clear();conn=null;room=null;members.clear();LS.set('room',null);
+ renderMembers();$('roomStatus').textContent='已离开房间。';setStatus('已离开房间');
+}
+const setStatus=t=>$('status').textContent=t;
+function scheduleReconnect(sec){
+ clearTimeout(reconnectTimer);
+ if(manualClose||!connectingTo||!isPerm(connectingTo))return;
+ const d=saved.find(x=>x.code===connectingTo);
+ if(!d||!d.auto)return;
+ reconnectTimer=setTimeout(()=>{if(!conn||!conn.open)connectTo(connectingTo,true);},(sec||8)*1000);
+}
+function bind(c,via,outgoing,joinIntent){
+ c.on('open',()=>{
+  if(!conn||!conn.open)conn=c;
+  clearTimeout(reconnectTimer);
+  c.send({t:'hello',perm:permCode,name:devName,ver:'1.2.0',
+   room:room?room.code:null,join:joinIntent||null,host:!!(room&&room.host)});
+ });
+ c.on('data',d=>onData(d,c,via,outgoing));
+ c.on('close',()=>{
+  if(c._code&&conns.get(c._code)===c)conns.delete(c._code);
+  if(conn===c)conn=[...conns.values()].find(x=>x.open)||null;
+  failActive('连接已断开',c);
+  if(room&&c._code&&members.has(c._code)){
+   members.delete(c._code);renderMembers();
+   if(room.host)broadcastMembers();
+   else if(c._code===room.code)$('roomStatus').textContent='房主已离开/离线，房间暂停；房主回来打开页面后自动恢复。';
+  }
+  updateRecipient();
+  if(!manualClose)scheduleReconnect(5);
+ });
+ c.on('error',e=>{setStatus('连接错误：'+e.type);scheduleReconnect(8);});
+}
+function connectTo(raw,auto,joinIntent){
+ const code=normCode(raw);
+ if(!isTemp(code)&&!isPerm(code))return alert('请输入 6 位临时码，或 8 位永久码');
+ if(code===permCode)return alert('这是本机永久码，请输入对方的码');
+ const exist=conns.get(code);
+ if(exist&&exist.open)return exist;
+ manualClose=false;
+ if(!joinIntent||joinIntent===code)connectingTo=code;
+ setStatus((auto?'自动连接':'正在连接')+' '+(isTemp(code)?'临时码 '+code:'永久码 '+fmtPerm(code))+'…');
+ const src=permPeer&&permReady?permPeer:tempPeer;
+ if(!src)return setStatus('信令未就绪，稍后再试');
+ const c=src.connect(peerIdFor(code),{reliable:true});
+ bind(c,isTemp(code)?'temp':'perm',true,joinIntent);
+ return c;
+}
+function makeTempPeer(){
+ tempPeer=new Peer('xiaohan-huchuan-'+tempCode);
+ tempPeer.on('open',()=>{$('code').textContent=tempCode;maybeReady();});
+ tempPeer.on('connection',c=>bind(c,'temp',false));
+ tempPeer.on('call',onIncomingCall);
+ tempPeer.on('error',e=>{if(e.type==='peer-unavailable'){setStatus('对方不在线，永久码设备将自动重试…');scheduleReconnect(10);}
+  else setStatus('临时码信令错误：'+e.type+'（刷新重试）');});
+ tempPeer.on('disconnected',()=>{try{tempPeer.reconnect()}catch(e){}});
+}
+function makePermPeer(){
+ permPeer=new Peer('xiaohan-huchuan-P-'+permCode);
+ permPeer.on('open',()=>{permReady=true;$('permCode').textContent=fmtPerm(permCode);maybeReady();autoConnectSaved();});
+ permPeer.on('connection',c=>bind(c,'perm',false));
+ permPeer.on('call',onIncomingCall);
+ permPeer.on('error',e=>{
+  if(e.type==='unavailable-id'){permReady=false;
+   setStatus('永久码被占用：可能同一永久码已在另一个窗口/设备打开，本窗口临时码仍可用。关掉另一个窗口后将自动恢复。');
+   setTimeout(()=>{try{permPeer.destroy()}catch(_){} makePermPeer();},15000);}
+  else if(e.type==='peer-unavailable'){setStatus('对方不在线，等对方打开后自动连上（自动重试中）…');scheduleReconnect(10);}
+  else setStatus('永久码信令错误：'+e.type);});
+ permPeer.on('disconnected',()=>{try{permPeer.reconnect()}catch(e){}});
+}
+let readyMsg=false;
+function maybeReady(){
+ if(readyMsg)return;readyMsg=true;
+ setStatus('就绪：永久码 '+fmtPerm(permCode)+'（长期有效）/ 临时码 '+tempCode+'（本次有效）');
+ renderQR('perm');
+}
+function autoConnectSaved(){
+ const savedRoom=LS.get('room',null);
+ if(savedRoom&&savedRoom.host){createRoom(true);return;}
+ if(savedRoom&&savedRoom.code&&savedRoom.code!==permCode){
+  setTimeout(()=>joinRoomByCode(savedRoom.code),800);return;}
+ const d=saved.find(x=>x.auto);
+ if(d)setTimeout(()=>{if(!conns.has(d.code))connectTo(d.code,true);},800);
+}
+$('createRoom').onclick=()=>createRoom(false);
+$('joinRoom').onclick=()=>{const code=normCode($('peerCode').value);
+ if(!isPerm(code))return alert('房间码是房主的 8 位永久码，请先在上方输入');
+ if(code===permCode)return alert('这是你自己的永久码，你是房主，点创建房间');
+ joinRoomByCode(code);};
+$('leaveRoom').onclick=()=>leaveRoom();
+function renderQR(kind){
+ $('qr').innerHTML='';
+ const code=kind==='perm'?permCode:tempCode;
+ new QRCode($('qr'),{text:location.href.split('#')[0]+'#'+code,width:160,height:160});
+ setStatus('二维码为'+(kind==='perm'?'永久码（扫码连接后自动记住设备）':'临时码（一次性）'));
+}
+$('qrPerm').onclick=()=>renderQR('perm');
+$('qrTemp').onclick=()=>renderQR('temp');
+$('code').textContent=tempCode;$('permCode').textContent=fmtPerm(permCode);
+makeTempPeer();makePermPeer();renderSaved();
+if(location.hash.length>1){const h=normCode(location.hash.slice(1));
+ if(isTemp(h)||isPerm(h))$('peerCode').value=isPerm(h)?fmtPerm(h):h;}
+$('connectBtn').onclick=()=>connectTo($('peerCode').value);
+$('disconnectBtn').onclick=()=>{manualClose=true;clearTimeout(reconnectTimer);connectingTo='';
+ conns.forEach(c=>c.close());conns.clear();conn=null;updateRecipient();
+ setStatus('已断开连接（已记住设备/房间保留，下次打开仍自动连接）');};
+$('copyCode').onclick=()=>navigator.clipboard.writeText(tempCode).then(()=>alert('临时码已复制'));
+$('copyPerm').onclick=()=>navigator.clipboard.writeText(fmtPerm(permCode)).then(()=>alert('永久码已复制'));
+$('resetPerm').onclick=()=>{
+ if(!confirm('重置永久码？旧永久码立即失效，已记住本机的设备需用新码重新配对。'))return;
+ permCode=genPerm();LS.set('permCode',permCode);$('permCode').textContent=fmtPerm(permCode);
+ try{permPeer.destroy()}catch(e){}
+ permReady=false;makePermPeer();renderQR('perm');
+ alert('新永久码：'+fmtPerm(permCode));};
+$('shareBtn').onclick=async()=>{const t='晓寒文件互传 永久码 '+fmtPerm(permCode)+'（连接一次记住设备） 临时码 '+tempCode+' '+location.href.split('#')[0]+'#'+permCode;
+ if(navigator.share)await navigator.share({text:t});else{navigator.clipboard.writeText(t);alert('分享文本已复制，可粘贴到微信/QQ等');}};
+// ===== 接收：多文件并行 v1.2.0 =====
+const rcvs=new Map();let recvStarted=false;
+function recvEntry(d){
+ const fid=d.fid||('legacy-'+d.name);
+ if(!recvStarted){$('recv').innerHTML='';recvStarted=true;}
  const div=document.createElement('div');
- div.innerHTML=f.name+'（'+fmt(f.size)+'）<progress max="100" value="0"></progress><small></small>';
- $('list').append(div);const bar=div.querySelector('progress'),st=div.querySelector('small');
- conn.send({t:'meta',name:f.name,size:f.size});const t0=Date.now();let off=0;const CH=256*1024;
- while(off<f.size){
-   while(conn.dataChannel&&conn.dataChannel.bufferedAmount>8*1024*1024)
-     await new Promise(r=>setTimeout(r,50));
-   const buf=await f.slice(off,off+CH).arrayBuffer();
-   conn.send({t:'chunk',data:buf});off+=buf.byteLength;
-   bar.value=off/f.size*100;
-   st.textContent=(off/f.size*100).toFixed(1)+'% · '+fmt(off/(Date.now()-t0)*1000)+'/s';
+ div.innerHTML='<b></b>（'+fmt(d.size)+(d.from?'，来自 '+d.from:'')+'）<progress max="100" value="0"></progress><small>接收中…</small>';
+ div.querySelector('b').textContent=d.name;
+ $('recv').prepend(div);
+ const r={fid,name:d.name,size:d.size,parts:[],got:0,t0:Date.now(),div,
+  bar:div.querySelector('progress'),st:div.querySelector('small')};
+ rcvs.set(fid,r);return r;
+}
+function onData(d,c,via,outgoing){
+ if(d.t==='ctl'){onCtl(d);return;}
+ if(d.t==='hello'){
+  const known=saved.some(x=>x.code===d.perm)||members.has(d.perm);
+  if(via==='perm'&&!outgoing&&!known){
+   if(!confirm('新设备「'+(d.name||'对方设备')+'」通过你的永久码请求连接。信任并记住它？以后它打开将自动连接。')){
+    setStatus('已拒绝陌生设备连接');if(c)c.close();return;}
+  }
+  // 成员想加入我的房间但我还没建房：自动建房当房主
+  if(d.join===permCode&&!room)createRoom(true);
+  if(room&&room.host&&d.join===room.code&&!members.has(d.perm)&&members.size>=MAX_MEMBERS){
+   c.send({t:'room-full',max:MAX_MEMBERS});
+   setStatus('房间已满（最多 '+MAX_MEMBERS+' 人），已拒绝「'+(d.name||'新成员')+'」加入');
+   setTimeout(()=>c.close(),300);return;
+  }
+  c._code=d.perm;c._name=d.name;
+  const old=conns.get(d.perm);
+  if(old&&old!==c&&old.open)old.close();
+  conns.set(d.perm,c);
+  if(!conn||!conn.open)conn=c;
+  rememberDevice(d.perm,d.name);
+  if(room&&(d.join===room.code||d.room===room.code||room.host)){
+   members.set(d.perm,{code:d.perm,name:d.name||'成员',host:d.perm===room.code});
+   renderMembers();
+   if(room.host)broadcastMembers();
+  }
+  updateRecipient();
+  setStatus('已连接「'+(d.name||'对方设备')+'」'+(room?'（房间 '+members.size+'/'+MAX_MEMBERS+' 人）':'，已记住设备，下次打开自动连接')+'，可以发送文件');
+  return;
  }
- conn.send({t:'done'});st.textContent='发送完成 ✓';
+ if(d.t==='room-full'){
+  alert('房间已满，最多 '+d.max+' 人，无法加入');
+  room=null;members.clear();LS.set('room',null);renderMembers();
+  $('roomStatus').textContent='房间已满（最多 '+d.max+' 人），未加入。';
+  return;
+ }
+ if(d.t==='members'){
+  if(room&&!room.host&&d.room===room.code){
+   members=new Map(d.list.map(m=>[m.code,m]));
+   if(!members.has(permCode))members.set(permCode,{code:permCode,name:devName});
+   renderMembers();
+   $('roomStatus').textContent='已在房间 '+fmtPerm(room.code)+'，成员 '+members.size+'/'+MAX_MEMBERS+' 人，成员间自动直连。';
+   // 网状直连：只由永久码较小一方发起，避免双连接
+   members.forEach(m=>{
+    if(m.code!==permCode&&permCode<m.code&&!(conns.has(m.code)&&conns.get(m.code).open))
+     connectTo(m.code,false,room.code);
+   });
+  }
+  return;
+ }
+ if(d.t==='leave'){
+  if(members.has(d.perm)){members.delete(d.perm);renderMembers();
+   if(room&&room.host)broadcastMembers();}
+  return;
+ }
+ if(d.t==='meta'){recvEntry(d);return;}
+ const fid=d.fid||[...rcvs.keys()].find(k=>k.startsWith('legacy-'));
+ const r=rcvs.get(fid);if(!r)return;
+ if(d.t==='chunk'){r.parts.push(d.data);r.got+=d.data.byteLength;
+  const p=r.size?r.got/r.size*100:100;r.bar.value=p;
+  r.st.textContent=p.toFixed(1)+'% · '+fmt(r.got/Math.max(1,Date.now()-r.t0)*1000)+'/s';}
+ else if(d.t==='done'){const blob=new Blob(r.parts);
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=r.name;
+  a.textContent='下载 '+r.name;a.className='btn';
+  r.bar.value=100;r.st.textContent='接收完成 ✓ ';r.div.append(a);rcvs.delete(fid);}
+ else if(d.t==='cancel'){r.st.textContent='对方已取消发送';rcvs.delete(fid);}
+}
+// ===== 发送：同时最多 10 个，队列/取消/重试 v1.2.0 =====
+const MAX_CONCURRENT=10;
+let sendQueue=[],sendActive=new Map(),taskSeq=0;
+function updateSummary(){
+ $('sendSummary').textContent='正在传输 '+sendActive.size+'/'+MAX_CONCURRENT+' 个 · 排队 '+sendQueue.length+
+  ' 个。可一次选多个文件，超出的自动排队；每文件独立进度，可取消、失败可重试。';
+}
+function enqueueFiles(files){
+ const sel=$('recipient').value;
+ let targets;
+ if(sel==='all')targets=[...conns.entries()].filter(([,c])=>c.open)
+   .map(([code,c])=>({code,name:c._name||fmtPerm(code)}));
+ else targets=[{code:sel,name:(conns.get(sel)||{})._name||fmtPerm(sel)}];
+ if(!targets.length)return alert('先连接对方或加入房间');
+ [...files].forEach(f=>{targets.forEach(tg=>{
+  if(f.size>10*1024**3){alert(f.name+' 超过10GB，已跳过');return;}
+  const div=document.createElement('div');
+  div.innerHTML='<b></b>（'+fmt(f.size)+'）<progress max="100" value="0"></progress><small>排队中…</small> ';
+  div.querySelector('b').textContent=f.name+' → '+tg.name;
+  const cancelBtn=document.createElement('button');cancelBtn.className='btn';cancelBtn.textContent='取消';
+  const retryBtn=document.createElement('button');retryBtn.className='btn';retryBtn.textContent='重试';retryBtn.style.display='none';
+  div.append(cancelBtn,retryBtn);$('list').prepend(div);
+  const t={id:++taskSeq,f,targetCode:tg.code,targetName:tg.name,div,bar:div.querySelector('progress'),st:div.querySelector('small'),
+   cancelBtn,retryBtn,state:'queued',cancelled:false};
+  cancelBtn.onclick=()=>cancelTask(t);
+  retryBtn.onclick=()=>{t.state='queued';t.cancelled=false;retryBtn.style.display='none';
+   cancelBtn.style.display='';t.bar.value=0;t.st.textContent='排队中…';sendQueue.unshift(t);pump();};
+  sendQueue.push(t);
+ });});
+ pump();
+}
+function cancelTask(t){
+ t.cancelled=true;
+ sendQueue=sendQueue.filter(x=>x!==t);
+ const cc=conns.get(t.targetCode);if(t.state==='active'&&cc&&cc.open)cc.send({t:'cancel',fid:t.id});
+ t.state='cancelled';t.st.textContent='已取消';t.cancelBtn.style.display='none';t.retryBtn.style.display='';
+ updateSummary();
+}
+function failActive(reason,onlyConn){
+ [...sendActive.values()].forEach(t=>{if(t.state==='active'&&(!onlyConn||t.targetCode===onlyConn._code)){t.state='failed';
+  t.st.textContent='失败：'+reason+'，点重试';t.retryBtn.style.display='';t.cancelBtn.style.display='none';}});
+ sendActive.clear();updateSummary();
+}
+function pump(){
+ updateSummary();
+ while(sendActive.size<MAX_CONCURRENT&&sendQueue.length){
+  const t=sendQueue.shift();
+  if(t.cancelled)continue;
+  sendActive.set(t.id,t);startSend(t);
+ }
+ updateSummary();
+}
+async function startSend(t){
+ t.state='active';t.st.textContent='传输中…';updateSummary();
+ try{
+  const c=conns.get(t.targetCode)||conn;
+  if(!c||!c.open)throw new Error('对方不在线');
+  const f=t.f;c.send({t:'meta',fid:t.id,name:f.name,size:f.size,from:devName,fromCode:permCode});
+  const t0=Date.now();let off=0;const CH=128*1024;
+  while(off<f.size){
+   if(t.cancelled)throw new Error('__cancelled__');
+   if(!c.open)throw new Error('连接已断开');
+   while(c.dataChannel&&c.dataChannel.bufferedAmount>8*1024*1024){
+    if(t.cancelled)throw new Error('__cancelled__');
+    await new Promise(r=>setTimeout(r,50));}
+   const buf=await f.slice(off,off+CH).arrayBuffer();
+   c.send({t:'chunk',fid:t.id,data:buf});off+=buf.byteLength;
+   t.bar.value=f.size?off/f.size*100:100;
+   t.st.textContent=(f.size?off/f.size*100:100).toFixed(1)+'% · '+fmt(off/Math.max(1,Date.now()-t0)*1000)+'/s';
+  }
+  if(t.cancelled)throw new Error('__cancelled__');
+  c.send({t:'done',fid:t.id});
+  t.state='done';t.bar.value=100;t.st.textContent='发送完成 ✓';t.cancelBtn.style.display='none';
+ }catch(e){
+  if(e.message==='__cancelled__'){t.state='cancelled';}
+  else if(t.state!=='failed'){t.state='failed';t.st.textContent='失败：'+e.message+'，点重试';
+   t.retryBtn.style.display='';t.cancelBtn.style.display='none';}
+ }finally{
+  sendActive.delete(t.id);pump();
+ }
 }
 $('drop').onclick=()=>$('file').click();
-$('file').onchange=e=>[...e.target.files].forEach(sendFile);
+$('file').onchange=e=>{enqueueFiles(e.target.files);e.target.value='';};
 $('drop').ondragover=e=>e.preventDefault();
-$('drop').ondrop=e=>{e.preventDefault();[...e.dataTransfer.files].forEach(sendFile)};
+$('drop').ondrop=e=>{e.preventDefault();enqueueFiles(e.dataTransfer.files)};
 $('scanBtn').onclick=async()=>{
  if(!('BarcodeDetector' in window))return alert('此浏览器不支持扫码，请手动输入配对码');
  const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
  const v=$('cam');v.style.display='block';v.srcObject=s;await v.play();
  const det=new BarcodeDetector({formats:['qr_code']});
  const tick=async()=>{const codes=await det.detect(v).catch(()=>[]);
-  if(codes.length){const m=codes[0].rawValue.match(/(\d{6})/);
-   if(m){$('peerCode').value=m[1];s.getTracks().forEach(t=>t.stop());v.style.display='none';$('connectBtn').click();return;}}
+  if(codes.length){const raw=codes[0].rawValue;
+   const m=raw.match(/#([A-Za-z0-9-]{6,9})/)||raw.match(/([A-Za-z0-9]{4}-[A-Za-z0-9]{4}|\d{6})/);
+   if(m){const code=normCode(m[1]);
+    if(isTemp(code)||isPerm(code)){$('peerCode').value=isPerm(code)?fmtPerm(code):code;
+     s.getTracks().forEach(t=>t.stop());v.style.display='none';connectTo(code);return;}}}
   requestAnimationFrame(tick);};tick();};
 
 // ===== 远程控制 v1.1.0 =====
@@ -135,11 +472,11 @@ async function acceptControl(){
  $('ctlStatus').textContent='受控中：正在共享屏幕，对方可发送鼠标键盘指令。点「断开控制」随时结束。';
  ctlLog('已同意受控并共享屏幕');
 }
-peer.on('call',call=>{
+function onIncomingCall(call){
  if(!controlled||!localStream){call.close();return;}
  mediaCall=call;call.answer(localStream);
  call.on('close',()=>stopControl(false));
-});
+}
 function onCtl(d){
  if(d.a==='request'){
   if(confirm('对方请求远程控制你的设备，同意后将共享你的屏幕，并接收鼠标键盘指令。是否同意？'))acceptControl();
@@ -147,7 +484,7 @@ function onCtl(d){
  }
  else if(d.a==='accept'){
   controlling=true;$('ctlStatus').textContent='对方已同意，正在连接屏幕…';
-  const dummy=document.createElement('canvas').captureStream(1);const call=peer.call(conn.peer,dummy);
+  const dummy=document.createElement('canvas').captureStream(1);const call=(permPeer||tempPeer).call(conn.peer,dummy);
   mediaCall=call;
   call.on('stream',st=>{const v=$('remoteScreen');v.srcObject=st;v.style.display='block';v.focus();
    $('ctlStatus').textContent='控制中：在下方画面上移动/点击鼠标、敲键盘，指令实时发送到对方。';});
