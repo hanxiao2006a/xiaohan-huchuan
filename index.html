@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>晓寒文件互传 v1.2.0</title>
+<title>晓寒文件互传 v1.3.0</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <style>
@@ -16,12 +16,19 @@ progress{width:100%;height:22px}.row{display:flex;gap:10px;flex-wrap:wrap;align-
 #scrollbar{position:fixed;right:12px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:9}
 small{opacity:.85;line-height:1.6;display:block}dialog{border-radius:16px;max-width:92vw}
 
+#notifyBanner{position:fixed;top:14px;left:50%;transform:translate(-50%,-140%);z-index:99;max-width:min(92vw,560px);background:linear-gradient(100deg,#FFB84D,#FFE9B8);color:#14100B;font-weight:700;border-radius:16px;padding:14px 20px;box-shadow:0 10px 34px #000a;cursor:pointer;transition:transform .35s;text-align:center}
+#notifyBanner.show{transform:translate(-50%,0)}
+#unreadBadge{position:fixed;right:12px;top:14px;z-index:99;display:none;background:#e63946;color:#fff;font-weight:800;border-radius:999px;min-width:34px;height:34px;line-height:34px;text-align:center;padding:0 8px;cursor:pointer;box-shadow:0 6px 20px #000a}
+#chatLog{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.chatMsg{background:#0006;border-radius:12px;padding:10px 14px;max-width:88%;word-break:break-word}
+.chatMsg.me{align-self:flex-end;background:#ffb84d33}
+.chatMsg small{opacity:.75}
 @media(max-width:600px){body{padding:12px 10px 90px}.wrap{max-width:100%}#code{font-size:36px}.btn{width:100%;min-height:54px}.row{flex-direction:column}}
 @media(min-width:601px) and (max-width:1024px){.wrap{max-width:680px}}
 @media(min-width:1025px){.wrap{max-width:820px}}
 </style></head><body><div class="wrap">
-<h1>晓寒文件互传 v1.2.0</h1>
-<small>10GB 以下文件点对点直传，同时最多传 10 个文件，支持多人房间（最多 10 人）。配对码分临时码（每次打开变）和永久码（本机固定，连接一次记住设备，下次自动连）。文件不经过服务器存储。</small>
+<h1>晓寒文件互传 v1.3.0</h1>
+<small>聊天+文件点对点直传：收到聊天消息/文件到达有声音+横幅+未读角标提醒（可关声音）。10GB 以下文件点对点直传，同时最多传 10 个文件，支持多人房间（最多 10 人）。配对码分临时码（每次打开变）和永久码（本机固定，连接一次记住设备，下次自动连）。文件不经过服务器存储。</small>
 <div class="card"><h2>① 我的配对码</h2>
 <small>永久码（本机固定，连接一次后对方记住本机，下次自动连接，不用每次输码）</small>
 <div id="permCode" style="font-size:40px;letter-spacing:4px;font-weight:800;color:var(--c0)">生成中…</div>
@@ -45,6 +52,12 @@ small{opacity:.85;line-height:1.6;display:block}dialog{border-radius:16px;max-wi
 <div id="drop">拖文件到这里，或点击选择<input type="file" id="file" multiple hidden></div>
 <div id="list"></div></div>
 <div class="card"><h2>接收</h2><div id="recv">等待对方发送…</div></div>
+<div class="card" id="chatCard"><h2>聊天 <span id="chatUnread"></span></h2>
+<small>连接对方/加入房间后可互发消息（发送对象跟③区「发送给」选择一致：指定成员或全员广播）。收到消息/文件到达时声音+横幅+未读角标提醒。</small>
+<div id="chatLog"><small>暂无消息，连接后在下方输入发送。</small></div>
+<div class="row"><input id="chatInput" placeholder="输入消息，回车发送" style="flex:1"><button class="btn" id="chatSend">发送消息</button></div>
+<div class="row"><button class="btn" id="soundToggle">提醒声音：开</button><button class="btn" id="notifyPerm">开启桌面通知</button><button class="btn" id="notifyTest">测试提醒</button></div>
+<small>提醒声音开关会保存；桌面通知需浏览器授权（PC 版收到消息还会闪烁任务栏图标并响系统提示音）。页面在前台且正看着聊天区时，新消息不计未读。</small></div>
 <div class="card"><h2>④ 远程控制（双向）</h2>
 <small>两边可互为控制端/受控端：点「请求控制对方」→ 对方同意并共享屏幕 → 你看到对方屏幕，鼠标键盘指令实时发送。对方也可反过来请求控制你。受控方随时可断开。</small>
 <div class="row"><button class="btn" id="reqCtl">请求控制对方</button><button class="btn" id="stopCtl">断开控制/停止共享</button></div>
@@ -54,21 +67,66 @@ small{opacity:.85;line-height:1.6;display:block}dialog{border-radius:16px;max-wi
 <div class="card"><h2>帮助 / 快捷键</h2><small>
 用法：两台设备打开本页 → 一方把配对码告诉另一方 → 输入连接 → 选文件发送。临时码 6 位、每次打开随机变，一次性用；永久码 8 位、本机固定，连接成功一次后两边自动记住对方，下次打开自动连接不用再输码（两边都要打开页面，关页面即断开、打开自动连回）。已记住设备可在②区一键连接、关自动连接或删除。发送可一次选多个，同时最多传 10 个，超出排队，每文件独立进度/取消/失败重试。多人房间：房主创建房间（房间码=房主永久码），成员输入房间码加入，最多 10 人含房主，满员会提示；成员间自动直连，发送前在③区选择指定成员或全员广播（广播每位成员一份，仍受同时 10 个传输上限约束）。同一 WiFi 自动走局域网直连速度最快；跨网走 NAT 穿透，少数严格网络需 TURN 中继（免费公共信令不含大流量中继，可能连不上，换网络或同 WiFi 再试）。<br>
 快捷键：Ctrl+O 选文件 / Ctrl+Enter 连接 / F1 帮助。大文件请保持页面前台、勿锁屏；接收完成点下载保存，浏览器内存限制下超大文件建议分卷或用 PC 版。<br>
+聊天与提醒（v1.3.0）：连接后在聊天区互发消息；收到聊天消息、文件开始到达/接收完成时，声音（可关）+顶部横幅+未读角标（标题/右上角红点）提醒，点横幅/角标跳到对应区域并清未读；可授权桌面通知，PC 版另闪烁任务栏+系统提示音。<br>
 信令说明：配对走 PeerJS 免费公共云信令，只交换连接信息不传文件；文件 WebRTC 加密点对点传输。</small>
 <div class="row"><button class="btn" id="contact">联系作者 QQ 710013903</button></div></div>
 </div>
+<div id="notifyBanner" role="alert"></div><div id="unreadBadge" title="未读提醒，点击查看"></div>
 <div id="scrollbar"><button class="btn" onclick="scrollBy(0,-innerHeight*.8)">↑上滑</button><button class="btn" onclick="scrollBy(0,innerHeight*.8)">↓下滑</button></div>
 <dialog id="dev"><h3>开发者文档</h3><pre>晓寒文件互传 开发进度
 v1.0.0 首版：WebRTC DataChannel 分片传输、6位配对码+二维码、进度/速度、四端壳。
 v1.1.0 远程控制：双向控制端/受控端、屏幕共享、鼠标键盘指令、受控授权与随时断开；PC版SendInput注入，安卓无障碍注入，网页观看+发指令。
-v1.2.0 配对码分临时码（6位随机）/永久码（8位本机固定，localStorage保存，双Peer监听）；连接握手互换永久码自动记住设备，下次打开自动连接、断线自动重连，陌生设备用永久码连接需本机确认信任；同时最多传输10个文件（队列/独立进度/取消/失败重试，协议带文件ID兼容旧版单文件）；多人房间最多10人含房主、满员提示，成员列表、成员间网状直连、指定人发送/全员广播，房间状态持久化下次自动回房；PC版同步。</pre>
+v1.2.0 配对码分临时码（6位随机）/永久码（8位本机固定，localStorage保存，双Peer监听）；连接握手互换永久码自动记住设备，下次打开自动连接、断线自动重连，陌生设备用永久码连接需本机确认信任；同时最多传输10个文件（队列/独立进度/取消/失败重试，协议带文件ID兼容旧版单文件）；多人房间最多10人含房主、满员提示，成员列表、成员间网状直连、指定人发送/全员广播，房间状态持久化下次自动回房；PC版同步。
+v1.3.0 聊天+提醒（永久规则）：新增聊天区（指定成员/全员广播，协议 t:'chat'）；收到聊天消息/文件到达（开始接收+接收完成）声音（WebAudio双音，可开关并保存）+顶部横幅+未读角标（标题前缀+右上角红点+聊天标题计数，点击跳转清未读）+可选桌面通知/震动；PC版经 postMessage 闪烁任务栏图标+系统提示音+标题未读数。HTML/PC两端同步（共用同一核心）。</pre>
 <button class="btn" onclick="dev.close()">关闭</button></dialog>
 <script>
 const $=id=>document.getElementById(id);
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem('huchuan-'+k));return v===null||v===undefined?d:v}catch(e){return d}},
  set(k,v){try{localStorage.setItem('huchuan-'+k,JSON.stringify(v))}catch(e){}}};
+// ===== 提醒系统 v1.3.0：声音+横幅+未读角标（聊天/文件到达，永久规则）=====
+let notifySound=LS.get('notifySound',true)!==false;
+let unread=0;const baseTitle=document.title||'晓寒文件互传 v1.3.0';
+let audioCtx=null,bannerTimer=null;
+function unlockAudio(){try{if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+ if(audioCtx.state==='suspended')audioCtx.resume();}catch(e){}}
+addEventListener('pointerdown',unlockAudio);addEventListener('keydown',unlockAudio);
+function playNotifySound(){if(!notifySound)return;unlockAudio();if(!audioCtx)return;
+ try{const t0=audioCtx.currentTime;[880,1318].forEach((f,i)=>{
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t0+i*.16);
+  g.gain.exponentialRampToValueAtTime(.25,t0+i*.16+.03);
+  g.gain.exponentialRampToValueAtTime(.0001,t0+i*.16+.34);
+  o.connect(g);g.connect(audioCtx.destination);o.start(t0+i*.16);o.stop(t0+i*.16+.36);});}catch(e){}}
+function renderUnread(){
+ document.title=(unread>0?'('+unread+') ':'')+baseTitle;
+ const b=$('unreadBadge');if(b){b.style.display=unread>0?'block':'none';b.textContent=unread>99?'99+':String(unread);}
+ const cu=$('chatUnread');if(cu)cu.textContent=unread>0?'（未读 '+unread+'）':'';
+ if(window.chrome&&window.chrome.webview)
+  window.chrome.webview.postMessage(JSON.stringify({t:'unread',count:unread}));
+}
+function clearUnread(){unread=0;renderUnread();}
+function chatVisible(){const el=$('chatCard');if(!el||!el.getBoundingClientRect)return false;
+ const r=el.getBoundingClientRect();
+ return document.visibilityState!=='hidden'&&r.top<innerHeight&&r.bottom>0;}
+function notify(title,body,kind){
+ // 正看着聊天区的前台聊天消息不计未读，但仍轻提示横幅
+ const watching=kind==='chat'&&chatVisible()&&document.hasFocus&&document.hasFocus();
+ if(!watching){unread++;renderUnread();}
+ playNotifySound();
+ const bn=$('notifyBanner');
+ if(bn){bn.textContent='🔔 '+title+(body?'：'+body:'');bn.className='show';
+  bn.onclick=()=>{bn.className='';clearUnread();
+   const target=$(kind==='chat'?'chatCard':'recv');
+   if(target&&target.scrollIntoView)target.scrollIntoView({behavior:'smooth'});};
+  clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>{bn.className='';},6000);}
+ try{if(navigator.vibrate)navigator.vibrate([120,60,120]);}catch(e){}
+ try{if(window.Notification&&Notification.permission==='granted'&&document.visibilityState==='hidden')
+  new Notification(title,{body:body||'',tag:'xiaohan-huchuan'});}catch(e){}
+ if(window.chrome&&window.chrome.webview)
+  window.chrome.webview.postMessage(JSON.stringify({t:'notify',title:title,body:body||'',sound:notifySound}));
+}
 const fmt=n=>n>1e9?(n/1e9).toFixed(2)+'GB':n>1e6?(n/1e6).toFixed(1)+'MB':n>1e3?(n/1e3).toFixed(1)+'KB':Math.round(n)+'B';
-// ===== 配对码：临时码 + 永久码 v1.2.0 =====
+// ===== 配对码：临时码 + 永久码 v1.3.0 =====
 const PERM_CHARS='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const genPerm=()=>Array.from({length:8},()=>PERM_CHARS[Math.floor(Math.random()*PERM_CHARS.length)]).join('');
 let permCode=LS.get('permCode','');
@@ -168,7 +226,7 @@ function bind(c,via,outgoing,joinIntent){
  c.on('open',()=>{
   if(!conn||!conn.open)conn=c;
   clearTimeout(reconnectTimer);
-  c.send({t:'hello',perm:permCode,name:devName,ver:'1.2.0',
+  c.send({t:'hello',perm:permCode,name:devName,ver:'1.3.0',
    room:room?room.code:null,join:joinIntent||null,host:!!(room&&room.host)});
  });
  c.on('data',d=>onData(d,c,via,outgoing));
@@ -269,7 +327,44 @@ $('resetPerm').onclick=()=>{
  alert('新永久码：'+fmtPerm(permCode));};
 $('shareBtn').onclick=async()=>{const t='晓寒文件互传 永久码 '+fmtPerm(permCode)+'（连接一次记住设备） 临时码 '+tempCode+' '+location.href.split('#')[0]+'#'+permCode;
  if(navigator.share)await navigator.share({text:t});else{navigator.clipboard.writeText(t);alert('分享文本已复制，可粘贴到微信/QQ等');}};
-// ===== 接收：多文件并行 v1.2.0 =====
+// ===== 聊天 v1.3.0 =====
+let chatStarted=false;
+function appendChat(from,text,me,ts){
+ if(!chatStarted){$('chatLog').innerHTML='';chatStarted=true;}
+ const div=document.createElement('div');div.className='chatMsg'+(me?' me':'');
+ const head=document.createElement('small');
+ head.textContent=(me?'我':(from||'对方'))+' · '+new Date(ts||Date.now()).toLocaleTimeString();
+ const body=document.createElement('div');body.textContent=text;
+ div.append(head,body);$('chatLog').append(div);
+ $('chatLog').scrollTop=1e9;
+}
+function sendChat(){
+ const text=$('chatInput').value.trim();if(!text)return;
+ const sel=$('recipient').value;
+ let targets;
+ if(sel==='all')targets=[...conns.entries()].filter(([,c])=>c.open).map(([,c])=>c);
+ else{const c=conns.get(sel);targets=c&&c.open?[c]:[];}
+ if(!targets.length)return alert('先连接对方或加入房间');
+ const msg={t:'chat',from:devName,fromCode:permCode,text:text,ts:Date.now()};
+ targets.forEach(c=>c.send(msg));
+ appendChat(devName,text,true,msg.ts);
+ $('chatInput').value='';
+}
+$('chatSend').onclick=sendChat;
+$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
+function renderSoundToggle(){$('soundToggle').textContent='提醒声音：'+(notifySound?'开':'关');}
+$('soundToggle').onclick=()=>{notifySound=!notifySound;LS.set('notifySound',notifySound);
+ renderSoundToggle();if(notifySound)playNotifySound();};
+renderSoundToggle();renderUnread();
+$('notifyPerm').onclick=async()=>{
+ if(!window.Notification)return alert('此浏览器不支持桌面通知，横幅+声音+角标提醒仍可用');
+ const r=await Notification.requestPermission();
+ alert(r==='granted'?'桌面通知已开启，页面在后台时收到消息/文件会弹系统通知':'未授权桌面通知，横幅+声音+角标提醒仍可用');};
+$('notifyTest').onclick=()=>notify('测试提醒','收到聊天消息/文件到达就是这样提醒','chat');
+$('unreadBadge').onclick=()=>{clearUnread();
+ const t=$('chatCard');if(t&&t.scrollIntoView)t.scrollIntoView({behavior:'smooth'});};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&chatVisible())clearUnread();});
+// ===== 接收：多文件并行 v1.3.0 =====
 const rcvs=new Map();let recvStarted=false;
 function recvEntry(d){
  const fid=d.fid||('legacy-'+d.name);
@@ -284,6 +379,8 @@ function recvEntry(d){
 }
 function onData(d,c,via,outgoing){
  if(d.t==='ctl'){onCtl(d);return;}
+ if(d.t==='chat'){appendChat(d.from,d.text,false,d.ts);
+  notify('新聊天消息'+(d.from?'（'+d.from+'）':''),String(d.text||'').slice(0,60),'chat');return;}
  if(d.t==='hello'){
   const known=saved.some(x=>x.code===d.perm)||members.has(d.perm);
   if(via==='perm'&&!outgoing&&!known){
@@ -337,7 +434,8 @@ function onData(d,c,via,outgoing){
    if(room&&room.host)broadcastMembers();}
   return;
  }
- if(d.t==='meta'){recvEntry(d);return;}
+ if(d.t==='meta'){recvEntry(d);
+  notify('文件到达'+(d.from?'（'+d.from+'）':''),d.name+'（'+fmt(d.size)+'）开始接收','file');return;}
  const fid=d.fid||[...rcvs.keys()].find(k=>k.startsWith('legacy-'));
  const r=rcvs.get(fid);if(!r)return;
  if(d.t==='chunk'){r.parts.push(d.data);r.got+=d.data.byteLength;
@@ -346,10 +444,10 @@ function onData(d,c,via,outgoing){
  else if(d.t==='done'){const blob=new Blob(r.parts);
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=r.name;
   a.textContent='下载 '+r.name;a.className='btn';
-  r.bar.value=100;r.st.textContent='接收完成 ✓ ';r.div.append(a);rcvs.delete(fid);}
+  r.bar.value=100;r.st.textContent='接收完成 ✓ ';r.div.append(a);rcvs.delete(fid);notify('文件接收完成',r.name,'file');}
  else if(d.t==='cancel'){r.st.textContent='对方已取消发送';rcvs.delete(fid);}
 }
-// ===== 发送：同时最多 10 个，队列/取消/重试 v1.2.0 =====
+// ===== 发送：同时最多 10 个，队列/取消/重试 v1.3.0 =====
 const MAX_CONCURRENT=10;
 let sendQueue=[],sendActive=new Map(),taskSeq=0;
 function updateSummary(){
