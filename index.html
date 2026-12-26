@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>晓寒文件互传 v2.2.0</title>
+<title>晓寒文件互传 v2.3.0</title>
 <script>/* jsQR 1.4.0 内嵌（离线识别上传的二维码图片） */
 /**
  * Minified by jsDelivr using Terser v5.39.0.
@@ -57,7 +57,7 @@ small{opacity:.85;line-height:1.6;display:block}dialog{border-radius:16px;max-wi
 @media(min-width:601px) and (max-width:1024px){.wrap{max-width:680px}}
 @media(min-width:1025px){.wrap{max-width:820px}}
 </style></head><body><div class="wrap">
-<h1>晓寒文件互传 v2.2.0</h1>
+<h1>晓寒文件互传 v2.3.0</h1>
 <small>上传对方二维码图片识别后自动连接、不用输配对码；本机二维码可下载/分享。聊天+文件点对点直传：收到聊天消息/文件到达有声音+横幅+未读角标提醒（可关声音）。10GB 以下文件点对点直传，同时最多传 10 个文件，支持多人房间（最多 10 人）。配对码分临时码（每次打开变）和永久码（本机固定，连接一次记住设备，下次自动连）。文件不经过服务器存储。</small>
 <div class="card"><h2>① 我的配对码</h2>
 <small>永久码（本机固定，连接一次后对方记住本机，下次自动连接，不用每次输码）</small>
@@ -106,11 +106,11 @@ small{opacity:.85;line-height:1.6;display:block}dialog{border-radius:16px;max-wi
 <div class="card"><h2>帮助 / 快捷键</h2><small>
 用法：两台设备打开本页 → 一方把配对码告诉另一方 → 输入连接 → 选文件发送。临时码 6 位、每次打开随机变，一次性用；永久码 8 位、本机固定，连接成功一次后两边自动记住对方，下次打开自动连接不用再输码（两边都要打开页面，关页面即断开、打开自动连回）。已记住设备可在②区一键连接、关自动连接或删除。发送可一次选多个，同时最多传 10 个，超出排队，每文件独立进度/取消/失败重试。多人房间：房主创建房间（房间码=房主永久码），成员输入房间码加入，最多 10 人含房主，满员会提示；成员间自动直连，发送前在③区选择指定成员或全员广播（广播每位成员一份，仍受同时 10 个传输上限约束）。只走直连、不走中继（v1.7.0）：ICE 只用 host（局域网）/srflx（公网 NAT 穿透）候选，已禁用 TURN relay；同一 WiFi 局域网直连最快，跨网靠 NAT 穿透直连，严格网络穿透失败会明确提示连不上/请同 WiFi 重连，不会偷偷走慢速中继。<br>
 快捷键：Ctrl+O 选文件 / Ctrl+Enter 连接 / F1 帮助。大文件请保持页面前台、勿锁屏；接收完成点下载保存，浏览器内存限制下超大文件建议分卷或用 PC 版。<br>
-发送框拖拽（v2.2.0）：消息发送框本身支持拖拽文件——把文件拖到发送框上（发送框橙色虚线高亮）松手即发送，发送框下方标注「可拖拽文件到发送框发送」；与拖到对话框、点「📎 发送文件」、Ctrl+V 粘贴共用同一逻辑（同时最多10个、超出排队，未连接明确提示不误发）。聊天发文件（v1.9.0）：聊天输入区「📎 发送文件」可多选发送（同时最多 10 个、超出排队，对象跟③区「发送给」一致），也可拖拽文件到对话框（拖入有虚线高亮提示）、在聊天输入框 Ctrl+V 粘贴文件/图片发送（聊天区外粘贴图片仍是二维码识别）；未连接时点发送文件会明确提示先连接、不会误发。文件在聊天记录里以气泡显示文件名/大小/发送或接收方向/进度条/实时速度/完成或失败状态，接收完成点气泡「下载文件」保存。文件气泡元数据随聊天记录保存在本机（最多500条），但文件内容不塞进本地历史：刷新/重开后旧气泡只显示文件名/大小/状态、不能再下载，需让对方重发（气泡会明确标注）。③区发送/接收的文件同样进聊天文件气泡。聊天对话框与记录（v1.8.0）：气泡对话框左右区分（我右对方左）、头像/名称/时间/日期分隔；聊天记录本地保存（最多500条），刷新/重开自动加载，聊天区「清空聊天记录」可清空（清除连接缓存也会清）；未读有分隔线+角标+声音/横幅提醒。聊天与提醒（v1.3.0）：连接后在聊天区互发消息；收到聊天消息、文件开始到达/接收完成时，声音（可关）+顶部横幅+未读角标（标题/右上角红点）提醒，点横幅/角标跳到对应区域并清未读；可授权桌面通知，PC 版另闪烁任务栏+系统提示音。<br>
+发送框拖拽（v2.3.0）：消息发送框本身支持拖拽文件——把文件拖到发送框上（发送框橙色虚线高亮）松手即发送，发送框下方标注「可拖拽文件到发送框发送」；与拖到对话框、点「📎 发送文件」、Ctrl+V 粘贴共用同一逻辑（同时最多10个、超出排队，未连接明确提示不误发）。聊天发文件（v1.9.0）：聊天输入区「📎 发送文件」可多选发送（同时最多 10 个、超出排队，对象跟③区「发送给」一致），也可拖拽文件到对话框（拖入有虚线高亮提示）、在聊天输入框 Ctrl+V 粘贴文件/图片发送（聊天区外粘贴图片仍是二维码识别）；未连接时点发送文件会明确提示先连接、不会误发。文件在聊天记录里以气泡显示文件名/大小/发送或接收方向/进度条/实时速度/完成或失败状态，接收完成点气泡「下载文件」保存。文件气泡元数据随聊天记录保存在本机（最多500条），但文件内容不塞进本地历史：刷新/重开后旧气泡只显示文件名/大小/状态、不能再下载，需让对方重发（气泡会明确标注）。③区发送/接收的文件同样进聊天文件气泡。聊天对话框与记录（v1.8.0）：气泡对话框左右区分（我右对方左）、头像/名称/时间/日期分隔；聊天记录本地保存（最多500条），刷新/重开自动加载，聊天区「清空聊天记录」可清空（清除连接缓存也会清）；未读有分隔线+角标+声音/横幅提醒。聊天与提醒（v1.3.0）：连接后在聊天区互发消息；收到聊天消息、文件开始到达/接收完成时，声音（可关）+顶部横幅+未读角标（标题/右上角红点）提醒，点横幅/角标跳到对应区域并清未读；可授权桌面通知，PC 版另闪烁任务栏+系统提示音。<br>
 传输加速（v1.5.0）+不走中继（v1.7.0）：文件走独立高速通道（原始二进制分帧），读盘预取+事件背压；连接后校验线路，检测到 relay 中继立即断开并提示同 WiFi 重连。发送进度/速度/完成以接收端 ACK 确认字节为准（接收端周期回确认、收齐回完成确认），不再把本机缓冲塞满当已送达，避免发送端假高速/假完成。对方旧版无 ACK 时会明确显示未确认。速度仍受 WiFi/路由器/硬盘/同时传输数影响。<br>
 二维码连接（v1.4.0）：①区可下载/分享本机二维码图片发给对方；②区点「上传对方二维码」选择对方图片（或拖拽图片到虚线框、Ctrl+V 粘贴截图），本地识别后自动填码并连接，不用手输配对码。识别在本机完成，图片不上传服务器。图片太糊/被裁掉边角会识别失败，请让对方重发原图。<br>
 清除连接缓存（v1.6.0）：②区点「清除连接缓存」，二次确认后真实清除已记住设备/永久连接/房间状态/配对记录与本地缓存（localStorage/sessionStorage 中 huchuan-* 及 Cache Storage 相关缓存），断开全部连接与传输，刷新永久码+临时码并显示清除结果；旧永久码立即失效，对方需用新码重新配对。<br>
-信令说明（v2.2.0 修复配对码一直生成中）：配对码本地立即显示，不等信令；PeerJS 组件多 CDN 异步加载（jsDelivr/unpkg/cdnjs 备用线路，单条7秒超时），信令12秒未连上明确提示并显示「重新连接信令」按钮。配对走 PeerJS 免费公共云信令，只交换连接信息不传文件；文件 WebRTC 加密点对点传输。</small>
+信令说明（v2.3.0 修复配对码一直生成中）：配对码本地立即显示，不等信令；PeerJS 组件多 CDN 异步加载（jsDelivr/unpkg/cdnjs 备用线路，单条7秒超时），信令12秒未连上明确提示并显示「重新连接信令」按钮。配对走 PeerJS 免费公共云信令，只交换连接信息不传文件；文件 WebRTC 加密点对点传输。</small>
 <div class="row"><button class="btn" id="contact">联系作者 QQ 710013903</button></div></div>
 </div>
 <div id="notifyBanner" role="alert"></div><div id="unreadBadge" title="未读提醒，点击查看"></div>
@@ -122,7 +122,7 @@ v1.2.0 配对码分临时码（6位随机）/永久码（8位本机固定，loca
 v1.3.0 聊天+提醒（永久规则）：新增聊天区（指定成员/全员广播，协议 t:'chat'）；收到聊天消息/文件到达（开始接收+接收完成）声音（WebAudio双音，可开关并保存）+顶部横幅+未读角标（标题前缀+右上角红点+聊天标题计数，点击跳转清未读）+可选桌面通知/震动；PC版经 postMessage 闪烁任务栏图标+系统提示音+标题未读数。HTML/PC两端同步（共用同一核心）。
 v1.5.0 上传二维码连接：本地上传/拖拽/粘贴对方二维码图片，内嵌 jsQR 离线识别（BarcodeDetector 优先），解析链接#码/纯配对码后自动填码连接，不用输配对码；本机永久码/临时码二维码可下载 PNG（带码文字）或系统分享图片。HTML/PC两端同步。
 v1.6.0 清除连接缓存：二次确认后清除已记住设备/永久连接/房间状态/配对记录/本地缓存，断开全部连接与传输，刷新永久码+临时码，显示清除结果。HTML/PC两端同步。
-v2.2.0 信令修复版：配对码本地先显示，PeerJS 多CDN异步加载+12秒超时提示+重新连接信令按钮，修复一直生成中。HTML/PC同步。
+v2.3.0 连接修复版：连接15秒超时明确提示、信令未就绪拦截、清除连接缓存/重置永久码后销毁旧Peer重建并显示新码。v2.2.0 信令修复版：配对码本地先显示，PeerJS 多CDN异步加载+12秒超时提示+重新连接信令按钮，修复一直生成中。HTML/PC同步。
 v2.1.0 发送框拖拽版：消息发送框本身支持拖拽文件（拖到发送框高亮、松手直接发送，发送框下方标注「可拖拽文件到发送框发送」），与聊天区拖拽/「📎 发送文件」/Ctrl+V 粘贴共用同一发送逻辑（同时最多10个、超出排队，未连接明确提示不误发）；修复 PC 安装包构建：installer.iss 引用的「安装完成说明.txt」随源码包提供且 workflow 构建前自动校验/补齐，防 Actions 因缺失说明文件失败。HTML/PC两端同步。
 v1.9.0 聊天发文件版：聊天输入区「📎 发送文件」多选发送（复用现有 enqueueFiles 直传通道，同时10个/排队/ACK确认，对象跟③区「发送给」一致）+拖拽文件到对话框（高亮提示）+聊天输入框 Ctrl+V 粘贴文件/图片；文件气泡进聊天记录（文件名/大小/方向/进度/实时速度/完成失败状态），接收完成气泡可下载（复用接收 Blob）；历史只存文件元数据不存内容，刷新后旧气泡明确标注需对方重发；未连接点发送文件明确提示不误发；清除连接缓存同步清聊天记录。HTML/PC两端同步。
 v1.8.0 聊天对话框+聊天记录版：气泡左右区分、头像/名称/时间/日期分隔、未读分隔线；历史记录本地保存/自动加载/清空（最多500条）。HTML/PC两端同步。
@@ -135,7 +135,7 @@ const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem('huchuan-'+k));re
  set(k,v){try{localStorage.setItem('huchuan-'+k,JSON.stringify(v))}catch(e){}}};
 // ===== 提醒系统 v1.3.0：声音+横幅+未读角标（聊天/文件到达，永久规则）=====
 let notifySound=LS.get('notifySound',true)!==false;
-let unread=0;const baseTitle=document.title||'晓寒文件互传 v2.2.0';
+let unread=0;const baseTitle=document.title||'晓寒文件互传 v2.3.0';
 let audioCtx=null,bannerTimer=null;
 function unlockAudio(){try{if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
  if(audioCtx.state==='suspended')audioCtx.resume();}catch(e){}}
@@ -218,12 +218,13 @@ function renderSaved(){
 }
 let conn=null,connectingTo='',manualClose=false,reconnectTimer=null,permPeer=null,tempPeer=null,permReady=false;
 // ===== 不走中继 v1.7.0：ICE 只用 STUN，只产生 host/srflx 直连候选，禁用 TURN relay =====
-const ICE_CONFIG={iceServers:[]}; // v2.2.0 只host局域网直连，禁用srflx/relay
+const ICE_CONFIG={iceServers:[]}; // v2.3.0 只host局域网直连，禁用srflx/relay
 const peerOpts=()=>({config:ICE_CONFIG,debug:0});
-// ===== v2.2.0 信令修复：本地先显示配对码，PeerJS 库多 CDN 异步加载+超时重试，不再同步卡页 =====
+// ===== v2.3.0 信令修复：本地先显示配对码，PeerJS 库多 CDN 异步加载+超时重试，不再同步卡页 =====
 const PEER_CDNS=['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js','https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js'];
 const QR_CDNS=['https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js','https://unpkg.com/qrcodejs@1.0.0/qrcode.min.js'];
-let signalAttempt=0,signalTimer=null;
+let signalAttempt=0,signalTimer=null,peerGen=0,connectTimer=null;
+function destroyPeers(){peerGen++;clearTimeout(signalTimer);clearTimeout(connectTimer);try{tempPeer&&tempPeer.destroy()}catch(e){}try{permPeer&&permPeer.destroy()}catch(e){}tempPeer=null;permPeer=null;permReady=false;tempReady=false;readyMsg=false;}
 function loadScriptTimeout(url,ms){return new Promise((res,rej)=>{const sc=document.createElement('script');let done=false;
  const t=setTimeout(()=>{if(!done){done=true;sc.remove();rej(new Error('timeout '+url));}},ms||7000);
  sc.onload=()=>{if(!done){done=true;clearTimeout(t);res(url);}};
@@ -240,9 +241,10 @@ function showSignalFail(msg){setStatus('⚠ 信令连接失败：'+msg+'。配�
 function armSignalTimeout(){clearTimeout(signalTimer);
  signalTimer=setTimeout(()=>{if(!permReady&&!tempReady)showSignalFail('连接信令超时（12秒）');},12000);}
 let tempReady=false;
-async function startPeers(){signalAttempt++;const b=$('signalRetry');if(b)b.style.display='none';
+async function startPeers(){const gen=++peerGen;signalAttempt++;const b=$('signalRetry');if(b)b.style.display='none';
  $('permCode').textContent=fmtPerm(permCode);$('code').textContent=tempCode;
- if(!await ensurePeerLib()){showSignalFail('信令组件加载失败（CDN 均超时）');return;}
+ if(!await ensurePeerLib()){if(gen===peerGen)showSignalFail('信令组件加载失败（CDN 均超时）');return;}
+ if(gen!==peerGen)return;
  setStatus('配对码已生成，正在连接信令（第 '+signalAttempt+' 次）…');armSignalTimeout();
  try{makeTempPeer();}catch(e){showSignalFail(e.message);}
  try{makePermPeer();}catch(e){showSignalFail(e.message);}
@@ -317,7 +319,7 @@ function bind(c,via,outgoing,joinIntent){
  c.on('open',()=>{
   if(!conn||!conn.open)conn=c;
   clearTimeout(reconnectTimer);
-  c.send({t:'hello',perm:permCode,name:devName,ver:'2.2.0',
+  c.send({t:'hello',perm:permCode,name:devName,ver:'2.3.0',
    room:room?room.code:null,join:joinIntent||null,host:!!(room&&room.host)});
  });
  c.on('data',d=>onData(d,c,via,outgoing));
@@ -344,24 +346,26 @@ function connectTo(raw,auto,joinIntent){
  manualClose=false;
  if(!joinIntent||joinIntent===code)connectingTo=code;
  setStatus((auto?'自动连接':'正在连接')+' '+(isTemp(code)?'临时码 '+code:'永久码 '+fmtPerm(code))+'…');
- const src=permPeer&&permReady?permPeer:tempPeer;
- if(!src)return setStatus('信令未就绪，稍后再试');
+ const src=permPeer&&permReady?permPeer:(tempPeer&&tempReady?tempPeer:null);
+ if(!src){setStatus('⚠ 信令未就绪，不能连接。请等就绪或点「重新连接信令」。');const rb=$('signalRetry');if(rb)rb.style.display='block';return null;}
  const c=src.connect(peerIdFor(code),{reliable:true});
  bind(c,isTemp(code)?'temp':'perm',true,joinIntent);
+ clearTimeout(connectTimer);connectTimer=setTimeout(()=>{if(!c.open){try{c.close()}catch(e){}connectingTo='';setStatus('⚠ 连接超时（15秒）：对方未响应。请确认对方已打开 v2.3.0、两台同一 WiFi、配对码正确后重试。');}},15000);
+ c.on('open',()=>clearTimeout(connectTimer));
  return c;
 }
 function makeTempPeer(){
  tempPeer=new Peer('xiaohan-huchuan-'+tempCode,peerOpts());
- tempPeer.on('open',()=>{tempReady=true;$('code').textContent=tempCode;maybeReady();});
+ const tp=tempPeer;tempPeer.on('open',()=>{if(tempPeer!==tp)return;tempReady=true;$('code').textContent=tempCode;maybeReady();});
  tempPeer.on('connection',c=>c.label==='xh-file-v15'?bindFileConn(c):bind(c,'temp',false));
  tempPeer.on('call',onIncomingCall);
- tempPeer.on('error',e=>{if(e.type==='peer-unavailable'){setStatus('对方不在线，永久码设备将自动重试…');scheduleReconnect(10);}
+ tempPeer.on('error',e=>{if(e.type==='peer-unavailable'){clearTimeout(connectTimer);setStatus('⚠ 对方不在线或配对码已失效（临时码每次打开都会变）。请让对方发最新配对码/二维码后重试。');if(!isPerm(connectingTo))connectingTo='';scheduleReconnect(10);}
   else showSignalFail('临时码信令错误 '+e.type);});
  tempPeer.on('disconnected',()=>{try{tempPeer.reconnect()}catch(e){}});
 }
 function makePermPeer(){
  permPeer=new Peer('xiaohan-huchuan-P-'+permCode,peerOpts());
- permPeer.on('open',()=>{permReady=true;clearTimeout(signalTimer);const rb=$('signalRetry');if(rb)rb.style.display='none';$('permCode').textContent=fmtPerm(permCode);maybeReady();autoConnectSaved();});
+ const pp=permPeer;permPeer.on('open',()=>{if(permPeer!==pp)return;permReady=true;clearTimeout(signalTimer);const rb=$('signalRetry');if(rb)rb.style.display='none';$('permCode').textContent=fmtPerm(permCode);maybeReady();autoConnectSaved();});
  permPeer.on('connection',c=>c.label==='xh-file-v15'?bindFileConn(c):bind(c,'perm',false));
  permPeer.on('call',onIncomingCall);
  permPeer.on('error',e=>{
@@ -528,7 +532,7 @@ $('qrShare').onclick=async()=>{
  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
  alert('此设备不支持直接分享图片，已改为下载二维码图片，请手动发给对方');};
 $('code').textContent=tempCode;$('permCode').textContent=fmtPerm(permCode);renderSaved();startPeers();
-$('signalRetry').onclick=()=>{try{tempPeer&&tempPeer.destroy()}catch(e){}try{permPeer&&permPeer.destroy()}catch(e){}permReady=false;tempReady=false;readyMsg=false;startPeers();};
+$('signalRetry').onclick=()=>{destroyPeers();setStatus('正在重新连接信令…');startPeers();};
 if(location.hash.length>1){const h=normCode(location.hash.slice(1));
  if(isTemp(h)||isPerm(h))$('peerCode').value=isPerm(h)?fmtPerm(h):h;}
 $('connectBtn').onclick=()=>connectTo($('peerCode').value);
@@ -576,9 +580,7 @@ async function clearConnectionCache(){
  $('qrStatus').textContent='连接缓存已清除，可重新输入/上传对方二维码连接。';
  $('roomStatus').textContent='未在房间（房间状态已清除）。';
  renderSaved();renderMembers();updateRecipient();clearUnread();
- try{permPeer&&permPeer.destroy();}catch(e){}
- try{tempPeer&&tempPeer.destroy();}catch(e){}
- permReady=false;readyMsg=false;manualClose=false;
+ destroyPeers();manualClose=false;
  $('permCode').textContent=fmtPerm(permCode);$('code').textContent=tempCode;
  readyMsg=false;startPeers();
  const result={devices:deviceCount,hadRoom:hadRoom,localKeys:localKeys.length,
@@ -594,12 +596,12 @@ async function clearConnectionCache(){
 $('clearCacheBtn').onclick=()=>clearConnectionCache();
 $('copyCode').onclick=()=>navigator.clipboard.writeText(tempCode).then(()=>alert('临时码已复制'));
 $('copyPerm').onclick=()=>navigator.clipboard.writeText(fmtPerm(permCode)).then(()=>alert('永久码已复制'));
-$('resetPerm').onclick=()=>{
+$('resetPerm').onclick=async()=>{
  if(!confirm('重置永久码？旧永久码立即失效，已记住本机的设备需用新码重新配对。'))return;
- permCode=genPerm();LS.set('permCode',permCode);$('permCode').textContent=fmtPerm(permCode);
- try{permPeer.destroy()}catch(e){}
- permReady=false;makePermPeer();renderQR('perm');
- alert('新永久码：'+fmtPerm(permCode));};
+ const old=permCode;permCode=genPerm();LS.set('permCode',permCode);$('permCode').textContent=fmtPerm(permCode);
+ destroyPeers();setStatus('永久码已重置：'+fmtPerm(old)+' → '+fmtPerm(permCode)+'，正在重建连接…');
+ await startPeers();renderQR('perm');
+ alert('新永久码：'+fmtPerm(permCode)+'\n旧永久码已失效，请把新码发给对方重新配对。');};
 $('shareBtn').onclick=async()=>{const t='晓寒文件互传 永久码 '+fmtPerm(permCode)+'（连接一次记住设备） 临时码 '+tempCode+' '+location.href.split('#')[0]+'#'+permCode;
  if(navigator.share)await navigator.share({text:t});else{navigator.clipboard.writeText(t);alert('分享文本已复制，可粘贴到微信/QQ等');}};
 // ===== 聊天对话框+记录 v1.8.0 / 聊天发文件 v1.9.0 =====
@@ -727,7 +729,7 @@ $('chatFile').onchange=e=>{sendChatFiles(e.target.files);e.target.value='';};
  card.addEventListener('dragleave',e=>{if(!card.contains(e.relatedTarget))log.classList.remove('dragOver');});
  card.addEventListener('drop',e=>{if(hasFiles(e)){e.preventDefault();log.classList.remove('dragOver');
   sendChatFiles(e.dataTransfer.files);}});
- // v2.2.0：消息发送框本身支持文件拖拽（高亮+松手发送，阻止冒泡防与聊天区重复发送）
+ // v2.3.0：消息发送框本身支持文件拖拽（高亮+松手发送，阻止冒泡防与聊天区重复发送）
  if(input){
   input.addEventListener('dragenter',e=>{if(hasFiles(e)){e.preventDefault();e.stopPropagation();input.classList.add('dragOver');}});
   input.addEventListener('dragover',e=>{if(hasFiles(e)){e.preventDefault();e.stopPropagation();if(e.dataTransfer)e.dataTransfer.dropEffect='copy';input.classList.add('dragOver');}});
@@ -823,9 +825,9 @@ function onData(d,c,via,outgoing){
  if(d.t==='ctl'){onCtl(d);return;}
  if(d.t==='chat'){appendChat(d.from,d.text,false,d.ts,d.id);
   notify('新聊天消息'+(d.from?'（'+d.from+'）':''),String(d.text||'').slice(0,60),'chat');return;}
- if(d.t==='version-reject'){setStatus(d.msg||'请升级到 v2.2.0');manualClose=true;try{c.close()}catch(e){}return;}
+ if(d.t==='version-reject'){setStatus(d.msg||'请升级到 v2.3.0');manualClose=true;try{c.close()}catch(e){}return;}
  if(d.t==='hello'){
-  if(!d.ver||d.ver<'2.2.0'){try{c.send({t:'version-reject',msg:'对方版本过低，请升级到 v2.2.0 后再连接（不兼容旧版）'});}catch(e){} setStatus('已拒绝旧版连接：对方 '+(d.ver||'未知版本')+'，请对方升级到 v2.2.0');manualClose=true;setTimeout(()=>{try{c.close()}catch(e){}},300);return;}
+  if(!d.ver||d.ver<'2.3.0'){try{c.send({t:'version-reject',msg:'对方版本过低，请升级到 v2.3.0 后再连接（不兼容旧版）'});}catch(e){} setStatus('已拒绝旧版连接：对方 '+(d.ver||'未知版本')+'，请对方升级到 v2.3.0');manualClose=true;setTimeout(()=>{try{c.close()}catch(e){}},300);return;}
   const known=saved.some(x=>x.code===d.perm)||members.has(d.perm);
   if(via==='perm'&&!outgoing&&!known){
    if(!confirm('新设备「'+(d.name||'对方设备')+'」通过你的永久码请求连接。信任并记住它？以后它打开将自动连接。')){
