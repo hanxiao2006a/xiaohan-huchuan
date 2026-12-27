@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>晓寒文件互传 v2.7.0</title>
+<title>晓寒文件互传 v2.8.0</title>
 <script>/* jsQR 1.4.0 内嵌（离线识别上传的二维码图片） */
 /**
  * Minified by jsDelivr using Terser v5.39.0.
@@ -60,7 +60,7 @@ small{opacity:.85;line-height:1.6;display:block}dialog{border-radius:16px;max-wi
 @media(min-width:601px) and (max-width:1024px){.wrap{max-width:680px}}
 @media(min-width:1025px){.wrap{max-width:820px}}
 </style></head><body><div class="wrap">
-<h1>晓寒文件互传 v2.7.0</h1>
+<h1>晓寒文件互传 v2.8.0</h1>
 <small>上传对方二维码图片识别后自动连接、不用输配对码；本机二维码可下载/分享。聊天+文件点对点直传：收到聊天消息/文件到达有声音+横幅+未读角标提醒（可关声音）。10GB 以下文件点对点直传，同时最多传 10 个文件，支持多人房间（最多 10 人）。配对码分临时码（每次打开变）和永久码（本机固定，连接一次记住设备，下次自动连）。文件不经过服务器存储。</small>
 <div class="card"><h2>① 我的配对码</h2>
 <small>永久码（本机固定，连接一次后对方记住本机，下次自动连接，不用每次输码）</small>
@@ -89,7 +89,7 @@ small{opacity:.85;line-height:1.6;display:block}dialog{border-radius:16px;max-wi
 <div class="row"><button class="btn" id="clearCacheBtn">清除连接缓存</button></div>
 <small id="clearCacheResult">清除已记住设备、永久连接、房间状态、配对记录和本地缓存；二次确认后断开全部连接，并刷新永久码+临时码（旧永久码立即失效，需重新配对）。</small>
 <video id="cam" style="width:100%;display:none;border-radius:12px" playsinline></video></div>
-<div class="card" id="directCard"><h2>⚡ 直连上传（仅局域网）</h2><small>直连就是直连：只允许局域网 host↔host 候选，禁用中继（relay）和公网（srflx/prflx）线路，不走其他网络传文件。发送前逐条检测线路类型，不是局域网直连就拦截不发。两台必须同一 WiFi、同一频段（2.4G/5G 要一致）、同一路由器；配对信令仍需联网交换连接信息，文件数据只走局域网。</small><div class="row"><button class="btn" id="directBtn">⚡ 直连：检测线路</button><button class="btn" id="directHelp">直连失败怎么办</button></div><small id="directStatus">直连状态：未检测。先在②区连接对方，再点「直连：检测线路」。</small><div class="row"><button class="btn" id="scanDirectBtn">📡 一键扫描直连设备</button></div><small id="scanStatus">扫描说明：浏览器不能扫全网段 IP，只能扫描已记住设备、房间在线成员和已连接设备，并检测本机局域网 host 候选；对方也要打开 v2.7.0。</small><div id="scanList"></div><div id="directDrop">⚡ 直连上传：拖文件到这里，或点击选择<br><small>只走局域网直连，非直连自动拦截（同时最多 10 个，超出排队，对象跟③区「发送给」一致）</small><input type="file" id="directFile" multiple hidden></div><div id="directList"></div></div>
+<div class="card" id="directCard"><h2>⚡ 直连上传（仅局域网）</h2><small>直连就是直连：只允许局域网 host↔host 候选，禁用中继（relay）和公网（srflx/prflx）线路，不走其他网络传文件。发送前逐条检测线路类型，不是局域网直连就拦截不发。两台必须同一 WiFi、同一频段（2.4G/5G 要一致）、同一路由器；配对信令仍需联网交换连接信息，文件数据只走局域网。</small><div class="row"><button class="btn" id="directBtn">⚡ 直连：检测线路</button><button class="btn" id="directHelp">直连失败怎么办</button></div><small id="directStatus">直连状态：未检测。先在②区连接对方，再点「直连：检测线路」。</small><div class="row"><button class="btn" id="scanDirectBtn">📡 一键扫描并自动直连</button></div><small id="scanStatus">扫描说明：浏览器不能扫全网段 IP，只能扫描已记住设备、房间在线成员和已连接设备，并检测本机局域网 host 候选；对方也要打开 v2.8.0，扫描到后自动连接。</small><div id="scanList"></div><div id="directDrop">⚡ 直连上传：拖文件到这里，或点击选择<br><small>只走局域网直连，非直连自动拦截（同时最多 10 个，超出排队，对象跟③区「发送给」一致）</small><input type="file" id="directFile" multiple hidden></div><div id="directList"></div></div>
 <div class="card"><h2>③ 发送文件（≤10GB，同时最多 10 个）</h2><small id="sendSummary">可一次选多个文件：同时传输 10 个，超出的自动排队；每个文件有独立进度，可取消、失败可重试。</small><div class="row"><label>发送给：</label><select id="recipient" style="flex:1"><option value="all">全员广播</option></select></div>
 <div id="drop">拖文件到这里，或点击选择<input type="file" id="file" multiple hidden></div>
 <div id="list"></div></div>
@@ -108,7 +108,7 @@ small{opacity:.85;line-height:1.6;display:block}dialog{border-radius:16px;max-wi
 <small id="ctlStatus">未进入远程控制。诚实说明：网页端可共享屏幕+发送指令；真正让鼠标键盘动起来需对方用 PC 版（SendInput）或安卓版（无障碍服务），纯网页受浏览器安全限制只能观看+发指令。</small>
 <div id="ctlLog" style="max-height:120px;overflow:auto;font-size:13px;opacity:.9"></div></div>
 <div class="card"><h2>帮助 / 快捷键</h2><small>
-用法：两台设备打开本页 → 一方把配对码告诉另一方 → 输入连接 → 选文件发送。临时码 6 位、每次打开随机变，一次性用；永久码 8 位、本机固定，连接成功一次后两边自动记住对方，下次打开自动连接不用再输码（两边都要打开页面，关页面即断开、打开自动连回）。已记住设备可在②区一键连接、关自动连接或删除。发送可一次选多个，同时最多传 10 个，超出排队，每文件独立进度/取消/失败重试。多人房间：房主创建房间（房间码=房主永久码），成员输入房间码加入，最多 10 人含房主，满员会提示；成员间自动直连，发送前在③区选择指定成员或全员广播（广播每位成员一份，仍受同时 10 个传输上限约束）。真直连（v2.6.0起）一键扫描直连（v2.7.0）：点「📡 一键扫描直连设备」列出已记住/房间在线/已连接设备并检测本机 host 候选，一键连接后校验 host↔host 直连上传；浏览器不能扫全网段 IP。真直连：ICE 不配任何 STUN/TURN 服务器，只产生局域网 host 候选，禁用中继 relay 和公网 srflx/prflx；文件数据只走局域网 host↔host，不走其他网络。点「⚡ 直连：检测线路」看线路类型，在「直连上传」板块发文件；不是直连就拦截不发，并提示同一 WiFi 同一频段。配对信令仍需联网交换连接信息。传输实时显示 MB/s 速率+剩余时间（按接收端确认字节计算）。<br>
+用法：两台设备打开本页 → 一方把配对码告诉另一方 → 输入连接 → 选文件发送。临时码 6 位、每次打开随机变，一次性用；永久码 8 位、本机固定，连接成功一次后两边自动记住对方，下次打开自动连接不用再输码（两边都要打开页面，关页面即断开、打开自动连回）。已记住设备可在②区一键连接、关自动连接或删除。发送可一次选多个，同时最多传 10 个，超出排队，每文件独立进度/取消/失败重试。多人房间：房主创建房间（房间码=房主永久码），成员输入房间码加入，最多 10 人含房主，满员会提示；成员间自动直连，发送前在③区选择指定成员或全员广播（广播每位成员一份，仍受同时 10 个传输上限约束）。真直连（v2.6.0起）一键扫描自动直连（v2.8.0）：点「📡 一键扫描并自动直连」扫描已记住/房间在线/已连接设备并检测本机 host 候选，扫描到同一局域网设备后自动逐个连接、校验 host↔host 直连，成功横幅+状态提示，可直接直连上传；浏览器不能扫全网段 IP，未记住/不在房间的设备需先用配对码连接一次。真直连：ICE 不配任何 STUN/TURN 服务器，只产生局域网 host 候选，禁用中继 relay 和公网 srflx/prflx；文件数据只走局域网 host↔host，不走其他网络。点「⚡ 直连：检测线路」看线路类型，在「直连上传」板块发文件；不是直连就拦截不发，并提示同一 WiFi 同一频段。配对信令仍需联网交换连接信息。传输实时显示 MB/s 速率+剩余时间（按接收端确认字节计算）。<br>
 快捷键：Ctrl+O 选文件 / Ctrl+Enter 连接 / F1 帮助。大文件请保持页面前台、勿锁屏；接收完成点下载保存，浏览器内存限制下超大文件建议分卷或用 PC 版。<br>
 发送框拖拽（v2.5.0）：消息发送框本身支持拖拽文件——把文件拖到发送框上（发送框橙色虚线高亮）松手即发送，发送框下方标注「可拖拽文件到发送框发送」；与拖到对话框、点「📎 发送文件」、Ctrl+V 粘贴共用同一逻辑（同时最多10个、超出排队，未连接明确提示不误发）。聊天发文件（v1.9.0）：聊天输入区「📎 发送文件」可多选发送（同时最多 10 个、超出排队，对象跟③区「发送给」一致），也可拖拽文件到对话框（拖入有虚线高亮提示）、在聊天输入框 Ctrl+V 粘贴文件/图片发送（聊天区外粘贴图片仍是二维码识别）；未连接时点发送文件会明确提示先连接、不会误发。文件在聊天记录里以气泡显示文件名/大小/发送或接收方向/进度条/实时速度/完成或失败状态，接收完成点气泡「下载文件」保存。文件气泡元数据随聊天记录保存在本机（最多500条），但文件内容不塞进本地历史：刷新/重开后旧气泡只显示文件名/大小/状态、不能再下载，需让对方重发（气泡会明确标注）。③区发送/接收的文件同样进聊天文件气泡。聊天对话框与记录（v1.8.0）：气泡对话框左右区分（我右对方左）、头像/名称/时间/日期分隔；聊天记录本地保存（最多500条），刷新/重开自动加载，聊天区「清空聊天记录」可清空（清除连接缓存也会清）；未读有分隔线+角标+声音/横幅提醒。聊天与提醒（v1.3.0）：连接后在聊天区互发消息；收到聊天消息、文件开始到达/接收完成时，声音（可关）+顶部横幅+未读角标（标题/右上角红点）提醒，点横幅/角标跳到对应区域并清未读；可授权桌面通知，PC 版另闪烁任务栏+系统提示音。<br>
 传输加速（v1.5.0）+不走中继（v1.7.0）：文件走独立高速通道（原始二进制分帧），读盘预取+事件背压；连接后校验线路，检测到 relay 中继立即断开并提示同 WiFi 重连。发送进度/速度/完成以接收端 ACK 确认字节为准（接收端周期回确认、收齐回完成确认），不再把本机缓冲塞满当已送达，避免发送端假高速/假完成。对方旧版无 ACK 时会明确显示未确认。速度仍受 WiFi/路由器/硬盘/同时传输数影响。<br>
@@ -122,6 +122,7 @@ small{opacity:.85;line-height:1.6;display:block}dialog{border-radius:16px;max-wi
 <dialog id="dev"><h3>开发者文档</h3><pre>晓寒文件互传 开发进度
 v1.0.0 首版：WebRTC DataChannel 分片传输、6位配对码+二维码、进度/速度、四端壳。
 v1.1.0 远程控制：双向控制端/受控端、屏幕共享、鼠标键盘指令、受控授权与随时断开；PC版SendInput注入，安卓无障碍注入，网页观看+发指令。
+v2.8.0 扫描自动直连版：一键扫描到同一局域网设备（已记住/房间在线/已连接）后自动逐个连接并校验 host↔host 直连，逐台显示自动连接中/已直连/失败原因，全部完成后汇总成功台数并横幅+声音提醒；扫描中防重复点击，已直连设备跳过重连只校验；含 v2.7.0 一键扫描、v2.6.0 真直连与实时速率。
 v2.7.0 真直连版：新增「⚡ 直连」按钮+直连上传板块；ICE iceServers 为空只产生局域网 host 候选，禁用中继/公网，发送前逐条校验 host↔host，非直连拦截并提示同一 WiFi 同一频段；传输实时速率 MB/s+剩余时间按接收端确认字节滑动窗口计算，等待确认/聊天气泡/接收端同步显示；要求双方 v2.7.0。
 v1.2.0 配对码分临时码（6位随机）/永久码（8位本机固定，localStorage保存，双Peer监听）；连接握手互换永久码自动记住设备，下次打开自动连接、断线自动重连，陌生设备用永久码连接需本机确认信任；同时最多传输10个文件（队列/独立进度/取消/失败重试，协议带文件ID兼容旧版单文件）；多人房间最多10人含房主、满员提示，成员列表、成员间网状直连、指定人发送/全员广播，房间状态持久化下次自动回房；PC版同步。
 v1.3.0 聊天+提醒（永久规则）：新增聊天区（指定成员/全员广播，协议 t:'chat'）；收到聊天消息/文件到达（开始接收+接收完成）声音（WebAudio双音，可开关并保存）+顶部横幅+未读角标（标题前缀+右上角红点+聊天标题计数，点击跳转清未读）+可选桌面通知/震动；PC版经 postMessage 闪烁任务栏图标+系统提示音+标题未读数。HTML/PC两端同步（共用同一核心）。
@@ -140,7 +141,7 @@ const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem('huchuan-'+k));re
  set(k,v){try{localStorage.setItem('huchuan-'+k,JSON.stringify(v))}catch(e){}}};
 // ===== 提醒系统 v1.3.0：声音+横幅+未读角标（聊天/文件到达，永久规则）=====
 let notifySound=LS.get('notifySound',true)!==false;
-let unread=0;const baseTitle=document.title||'晓寒文件互传 v2.7.0';
+let unread=0;const baseTitle=document.title||'晓寒文件互传 v2.8.0';
 let audioCtx=null,bannerTimer=null;
 function unlockAudio(){try{if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
  if(audioCtx.state==='suspended')audioCtx.resume();}catch(e){}}
@@ -222,7 +223,7 @@ function renderSaved(){
  });
 }
 let conn=null,connectingTo='',manualClose=false,reconnectTimer=null,permPeer=null,tempPeer=null,permReady=false;
-// ===== 真直连 v2.7.0：iceServers 为空，只产生局域网 host 候选；无 STUN=无公网 srflx，无 TURN=无中继 relay =====
+// ===== 真直连 v2.8.0：iceServers 为空，只产生局域网 host 候选；无 STUN=无公网 srflx，无 TURN=无中继 relay =====
 const ICE_CONFIG={iceServers:[],iceTransportPolicy:'all',iceCandidatePoolSize:4}; // 文件数据只走局域网 host↔host，不走其他网络
 const peerOpts=()=>({config:ICE_CONFIG,debug:0});
 // ===== v2.5.0 信令修复：本地先显示配对码，PeerJS 库多 CDN 异步加载+超时重试，不再同步卡页 =====
@@ -265,7 +266,7 @@ async function routeOf(c){try{const pc=c&&c.peerConnection;if(!pc||!pc.getStats)
  const kind=(lt==='relay'||rt==='relay')?'relay':((lt&&lt!=='host')||(rt&&rt!=='host'))?'public':'unknown';
  const kindName=kind==='relay'?'中继线路（已禁用）':kind==='public'?'公网线路（已禁用）':'线路未知';
  return{kind:kind,label:kindName+'（本机'+(lt||'?')+' '+(lc&&lc.address||'')+' ↔ 对方'+(rt||'?')+' '+(rc&&rc.address||'')+'）',localType:lt,remoteType:rt,localIp:lc&&lc.address,remoteIp:rc&&rc.address};}catch(e){return null}}
-const DIRECT_FAIL_MSG='直连失败：不是局域网直连，已拦截不发。请两台连同一 WiFi、同一频段（2.4G/5G 要一致）、同一路由器，关 VPN/代理，允许浏览器本地网络权限，双方都打开 v2.7.0 后重新连接。';
+const DIRECT_FAIL_MSG='直连失败：不是局域网直连，已拦截不发。请两台连同一 WiFi、同一频段（2.4G/5G 要一致）、同一路由器，关 VPN/代理，允许浏览器本地网络权限，双方都打开 v2.8.0 后重新连接。';
 function setDirectStatus(t){const el=$('directStatus');if(el)el.textContent='直连状态：'+t;}
 async function enforceDirect(c,retries){
  if(c&&c._route&&c._route.kind==='host'){setDirectStatus('✓ 局域网直连 '+c._route.label);return c._route;}
@@ -330,7 +331,7 @@ function bind(c,via,outgoing,joinIntent){
  c.on('open',()=>{
   if(!conn||!conn.open)conn=c;
   clearTimeout(reconnectTimer);
-  c.send({t:'hello',perm:permCode,name:devName,ver:'2.6.0',
+  c.send({t:'hello',perm:permCode,name:devName,ver:'2.8.0',
    room:room?room.code:null,join:joinIntent||null,host:!!(room&&room.host)});
  });
  c.on('data',d=>onData(d,c,via,outgoing));
@@ -361,7 +362,7 @@ function connectTo(raw,auto,joinIntent){
  if(!src){setStatus('⚠ 信令未就绪，不能连接。请等就绪或点「重新连接信令」。');const rb=$('signalRetry');if(rb)rb.style.display='block';return null;}
  const c=src.connect(peerIdFor(code),{reliable:true});
  bind(c,isTemp(code)?'temp':'perm',true,joinIntent);
- clearTimeout(connectTimer);connectTimer=setTimeout(()=>{if(!c.open){try{c.close()}catch(e){}connectingTo='';setStatus('⚠ 直连超时（15秒）：对方未响应。直连只走局域网，请确认对方已打开 v2.7.0、两台同一 WiFi 同一频段（2.4G/5G 要一致）、同一路由器、配对码正确后重试。');}},15000);
+ clearTimeout(connectTimer);connectTimer=setTimeout(()=>{if(!c.open){try{c.close()}catch(e){}connectingTo='';setStatus('⚠ 直连超时（15秒）：对方未响应。直连只走局域网，请确认对方已打开 v2.8.0、两台同一 WiFi 同一频段（2.4G/5G 要一致）、同一路由器、配对码正确后重试。');}},15000);
  c.on('open',()=>clearTimeout(connectTimer));
  return c;
 }
@@ -802,7 +803,7 @@ function waitDrain(dc,high){return new Promise(res=>{if(!dc||dc.bufferedAmount<=
  if(dc.addEventListener)dc.addEventListener('bufferedamountlow',fin,{once:true});
  const iv=setInterval(()=>{if(dc.bufferedAmount<=high){clearInterval(iv);fin();}},5);
  setTimeout(()=>{clearInterval(iv);fin();},30000);});}
-// 实时速率 v2.7.0：按接收端确认字节的滑动窗口计算，统一显示 MB/s + 剩余时间
+// 实时速率 v2.8.0：按接收端确认字节的滑动窗口计算，统一显示 MB/s + 剩余时间
 function fmtSpeed(bps){return (Math.max(0,bps||0)/1048576).toFixed(2)+' MB/s';}
 function fmtEta(sec){if(!isFinite(sec)||sec<0)return '剩 --';sec=Math.ceil(sec);
  if(sec<60)return '剩 '+sec+' 秒';const m=Math.floor(sec/60),ss=sec%60;
@@ -826,9 +827,9 @@ function onData(d,c,via,outgoing){
  if(d.t==='ctl'){onCtl(d);return;}
  if(d.t==='chat'){appendChat(d.from,d.text,false,d.ts,d.id);
   notify('新聊天消息'+(d.from?'（'+d.from+'）':''),String(d.text||'').slice(0,60),'chat');return;}
- if(d.t==='version-reject'){setStatus(d.msg||'请升级到 v2.7.0');manualClose=true;try{c.close()}catch(e){}return;}
+ if(d.t==='version-reject'){setStatus(d.msg||'请升级到 v2.8.0');manualClose=true;try{c.close()}catch(e){}return;}
  if(d.t==='hello'){
-  if(!verAtLeast(d.ver,'2.6.0')){try{c.send({t:'version-reject',msg:'对方版本过低，请升级到 v2.7.0 后再直连（v2.7.0 起只允许局域网 host 直连，不兼容旧版）'});}catch(e){} setStatus('已拒绝旧版连接：对方 '+(d.ver||'未知版本')+'，请对方升级到 v2.7.0（直连版）');manualClose=true;setTimeout(()=>{try{c.close()}catch(e){}},300);return;}
+  if(!verAtLeast(d.ver,'2.6.0')){try{c.send({t:'version-reject',msg:'对方版本过低，请升级到 v2.8.0 后再直连（v2.6.0 起只允许局域网 host 直连，不兼容旧版）'});}catch(e){} setStatus('已拒绝旧版连接：对方 '+(d.ver||'未知版本')+'，请对方升级到 v2.8.0（直连版）');manualClose=true;setTimeout(()=>{try{c.close()}catch(e){}},300);return;}
   const known=saved.some(x=>x.code===d.perm)||members.has(d.perm);
   if(via==='perm'&&!outgoing&&!known){
    if(!confirm('新设备「'+(d.name||'对方设备')+'」通过你的永久码请求连接。信任并记住它？以后它打开将自动连接。')){
@@ -1060,7 +1061,7 @@ $('drop').onclick=()=>$('file').click();
 $('file').onchange=e=>{enqueueFiles(e.target.files);e.target.value='';};
 $('drop').ondragover=e=>e.preventDefault();
 $('drop').ondrop=e=>{e.preventDefault();enqueueFiles(e.dataTransfer.files)};
-// ===== 直连按钮 + 直连上传 v2.7.0 =====
+// ===== 直连按钮 + 直连上传 v2.8.0 =====
 async function checkDirect(){const targets=fileTargets();
  if(!targets.length){setDirectStatus('✗ 未连接对方。先在②区连接对方（同一 WiFi 同一频段），再检测直连。');alert('先连接对方，再检测直连线路。两台同一 WiFi、同一频段（2.4G/5G 一致）。');return false;}
  for(const tg of targets){const c=conns.get(tg.code);if(!c||!c.open)continue;
@@ -1068,26 +1069,48 @@ async function checkDirect(){const targets=fileTargets();
   if(!r||r.kind!=='host'){alert(DIRECT_FAIL_MSG);return false;}}
  setDirectStatus('✓ 局域网直连已确认，可以在直连上传板块发文件。');return true;}
 
-// ===== 一键扫描直连 v2.7.0 =====
+// ===== 一键扫描并自动直连 v2.8.0：扫描到同一局域网设备后自动逐个连接、校验 host 直连 =====
 async function localHostCandidates(){return new Promise(res=>{const out=[];try{const pc=new RTCPeerConnection({iceServers:[]});pc.createDataChannel('scan');pc.onicecandidate=e=>{if(e.candidate){const m=/candidate:\S+ \d+ \S+ \d+ (\S+) \d+ typ (\w+)/.exec(e.candidate.candidate);if(m&&m[2]==='host'&&!out.includes(m[1]))out.push(m[1]);}else{try{pc.close()}catch(_){}res(out);}};pc.createOffer().then(o=>pc.setLocalDescription(o)).catch(()=>res(out));setTimeout(()=>res(out),3000);}catch(e){res(out);}});}
 function scanCandidates(){const map=new Map();
  (typeof saved!=='undefined'?saved:[]).forEach(d=>{if(d&&d.code&&d.code!==permCode)map.set(d.code,{code:d.code,name:d.name||'已记住设备',src:'已记住'});});
  if(typeof members!=='undefined')members.forEach(m=>{if(m.code!==permCode)map.set(m.code,{code:m.code,name:m.name||'房间成员',src:'房间在线'});});
  if(typeof conns!=='undefined')conns.forEach((c,code)=>{if(code!==permCode)map.set(code,{code,name:c._name||'已连接设备',src:c.open?'已连接':'连接中'});});
  return [...map.values()];}
-async function scanDirect(){const box=$('scanList'),st=$('scanStatus');box.innerHTML='';st.textContent='正在扫描直连设备…检测本机局域网 host 候选 + 已记住/房间在线设备。';
+let scanAutoBusy=false;
+async function autoConnectDirect(d,btn){
+ btn.disabled=true;btn.textContent='自动连接中…';
+ let cc=conns.get(d.code);
+ if(!cc||!cc.open){connectTo(d.code,true);}
+ for(let i=0;i<40;i++){cc=conns.get(d.code);
+  if(cc&&cc.open){const r=await enforceDirect(cc);
+   if(r&&r.kind==='host'){btn.textContent='✓ 已自动直连，可直连上传';btn.disabled=false;return true;}
+   btn.textContent='✗ 非直连已拦截，点重试';btn.disabled=false;return false;}
+  await new Promise(x=>setTimeout(x,400));}
+ btn.textContent='超时未连上，点重试';btn.disabled=false;return false;}
+async function scanDirect(){if(scanAutoBusy)return;scanAutoBusy=true;
+ const scanBtn=$('scanDirectBtn');if(scanBtn){scanBtn.disabled=true;scanBtn.textContent='📡 扫描并自动连接中…';}
+ try{
+ const box=$('scanList'),st=$('scanStatus');box.innerHTML='';st.textContent='正在扫描同一局域网设备…检测本机局域网 host 候选 + 已记住/房间在线设备，扫描到后自动连接。';
  const hosts=await localHostCandidates();const list=scanCandidates();
- st.textContent='扫描完成：本机局域网地址 '+(hosts.join('、')||'未检测到（请允许本地网络权限）')+'；发现 '+list.length+' 台可尝试直连设备。浏览器不能扫全网段 IP，未记住/不在房间的设备需先用配对码连接一次。';
- if(!list.length){box.innerHTML='<small>暂无设备：先用配对码连接一次，或加入同一房间后再扫描。</small>';return;}
- list.forEach(d=>{const row=document.createElement('div');row.className='row';
+ st.textContent='扫描完成：本机局域网地址 '+(hosts.join('、')||'未检测到（请允许本地网络权限）')+'；发现 '+list.length+' 台设备，正在自动逐个连接并校验 host 直连…浏览器不能扫全网段 IP，未记住/不在房间的设备需先用配对码连接一次。';
+ if(!list.length){box.innerHTML='<small>暂无设备：先用配对码连接一次，或加入同一房间后再扫描。对方也要打开 v2.8.0、同一 WiFi 同一频段。</small>';return;}
+ const rows=list.map(d=>{const row=document.createElement('div');row.className='row';
   const label=document.createElement('span');label.textContent='📱 '+d.name+'（'+d.src+' · '+fmtPerm(d.code)+'）';
-  const btn=document.createElement('button');btn.className='btn';btn.textContent='一键直连';
-  btn.onclick=async()=>{btn.disabled=true;btn.textContent='直连中…';const c=connectTo(d.code,false);
-   const wait=async()=>{for(let i=0;i<40;i++){const cc=conns.get(d.code);if(cc&&cc.open){const r=await enforceDirect(cc);btn.textContent=r?'✓ 已直连，可直连上传':'✗ 非直连已拦截';btn.disabled=false;return;}await new Promise(x=>setTimeout(x,400));}btn.textContent='超时，点重试';btn.disabled=false;};wait();};
-  row.append(label,btn);box.append(row);});}
+  const btn=document.createElement('button');btn.className='btn';btn.textContent='等待自动连接…';btn.disabled=true;
+  btn.onclick=()=>autoConnectDirect(d,btn);
+  row.append(label,btn);box.append(row);return{d,btn};});
+ let ok=0;const okNames=[];
+ for(const{d,btn}of rows){st.textContent='正在自动连接「'+d.name+'」并校验局域网直连…（已成功 '+ok+'/'+list.length+'）';
+  if(await autoConnectDirect(d,btn)){ok++;okNames.push(d.name);}}
+ if(ok>0){const msg='✓ 扫描自动直连成功 '+ok+'/'+list.length+' 台：'+okNames.join('、')+'，可以直连上传';
+  st.textContent=msg;setDirectStatus(msg);setStatus(msg);
+  try{notify('晓寒互传自动直连成功',msg,'direct');}catch(e){}}
+ else{const msg='扫描到 '+list.length+' 台设备，但自动直连均未成功。请确认对方打开 v2.8.0、同一 WiFi 同一频段（2.4G/5G 一致）、同一路由器、关 VPN/代理后重新扫描。';
+  st.textContent=msg;setDirectStatus('✗ '+msg);setStatus(msg);}
+ }finally{scanAutoBusy=false;if(scanBtn){scanBtn.disabled=false;scanBtn.textContent='📡 一键扫描并自动直连';}}}
 $('scanDirectBtn').onclick=()=>scanDirect();
 $('directBtn').onclick=()=>checkDirect();
-$('directHelp').onclick=()=>alert('直连失败检查（两端分开查）：\n服务器/对方端：页面开着、v2.7.0、WiFi 名称和频段、关 VPN/代理。\n本机端：同一 WiFi、同一频段（2.4G/5G 要一致）、同一路由器、配对码正确、允许浏览器本地网络权限。\n直连只走局域网，不走中继/公网；不同网络请先连同一 WiFi。');
+$('directHelp').onclick=()=>alert('直连失败检查（两端分开查）：\n服务器/对方端：页面开着、v2.8.0、WiFi 名称和频段、关 VPN/代理。\n本机端：同一 WiFi、同一频段（2.4G/5G 要一致）、同一路由器、配对码正确、允许浏览器本地网络权限。\n直连只走局域网，不走中继/公网；不同网络请先连同一 WiFi。');
 async function sendDirectFiles(files){const list=files?[...files]:[];if(!list.length)return false;
  if(!await checkDirect())return false;
  return enqueueFiles(list,false,true);}
